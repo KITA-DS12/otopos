@@ -39,8 +39,16 @@ export default function PostPage() {
     setSearching(true);
     setResults([]);
     try {
+      const params = new URLSearchParams({
+        term: query.trim(),
+        media: "music",
+        entity: "song",
+        country: "JP",
+        lang: "ja_jp",
+        limit: "50",
+      });
       const res = await fetch(
-        `/api/v1/itunes/search?term=${encodeURIComponent(query)}`
+        `https://itunes.apple.com/search?${params.toString()}`
       );
       const json = await res.json();
       setResults(json.results ?? []);

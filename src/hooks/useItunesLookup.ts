@@ -5,7 +5,7 @@ import type { ItunesTrack } from "@/types";
 
 type LookupMap = Record<string, ItunesTrack>;
 
-// trackId の配列をまとめて iTunes Lookup API で取得し Map で返す
+// trackId の配列をまとめて iTunes Lookup API でブラウザから直接取得し Map で返す
 export function useItunesLookup(trackIds: string[]) {
   const [data, setData] = useState<LookupMap>({});
   const [loading, setLoading] = useState(false);
@@ -15,7 +15,9 @@ export function useItunesLookup(trackIds: string[]) {
     if (unique.length === 0) return;
 
     setLoading(true);
-    fetch(`/api/v1/itunes/lookup?ids=${unique.join(",")}`)
+    fetch(
+      `https://itunes.apple.com/lookup?id=${unique.join(",")}&entity=song`
+    )
       .then((r) => r.json())
       .then((json) => {
         const map: LookupMap = {};
@@ -27,7 +29,6 @@ export function useItunesLookup(trackIds: string[]) {
         setData(map);
       })
       .finally(() => setLoading(false));
-  // trackIds の中身が変わった時だけ再取得する
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [trackIds.join(",")]);
 

@@ -31,7 +31,7 @@ export default function SubmissionDetailPage() {
 
         // iTunes Lookup で最新メタデータを取得
         const lookupRes = await fetch(
-          `/api/v1/itunes/lookup?ids=${found.trackId}`
+          `https://itunes.apple.com/lookup?id=${found.trackId}&entity=song`
         );
         const lookupJson = await lookupRes.json();
         const item = lookupJson.results?.find(
