@@ -236,7 +236,7 @@ export default function PostPage() {
           />
 
           {/* シート */}
-          <div className="relative bg-surface rounded-t-3xl flex flex-col h-[78vh] shadow-2xl">
+          <div className="relative bg-surface rounded-t-3xl flex flex-col h-[78dvh] shadow-2xl">
             {/* ドラッグハンドル */}
             <div className="flex justify-center pt-3 pb-1">
               <div className="w-10 h-1 rounded-full bg-border" />
