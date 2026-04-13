@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { useParams, useSearchParams } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
-import { Music, Copy, Check, Share2 } from "lucide-react";
+import { Music, Copy, Check, ChevronRight } from "lucide-react";
 import Header from "@/components/Header";
 import SubmissionCard from "@/components/SubmissionCard";
 import { useItunesLookup } from "@/hooks/useItunesLookup";
@@ -44,17 +44,6 @@ export default function BoxPage() {
       ? window.location.href.split("?")[0]
       : "";
 
-  async function handleShare() {
-    const title = box?.title || DEFAULT_BOX_TITLE;
-    const text = `${title}\nおすすめの曲を教えてください！`;
-
-    if (navigator.share) {
-      await navigator.share({ title, text, url: pageUrl }).catch(() => {});
-    } else {
-      window.open(buildXShareUrl(text, pageUrl), "_blank", "noopener");
-    }
-  }
-
   async function copyUrl() {
     await navigator.clipboard.writeText(pageUrl);
     setCopied(true);
@@ -83,10 +72,10 @@ export default function BoxPage() {
     );
   }
 
-  const xShareUrl = buildXShareUrl(
-    `${box.title || DEFAULT_BOX_TITLE}\nおすすめの曲を教えてください！`,
-    pageUrl
-  );
+  const xShareText = box.title
+    ? `${box.title}\n#おとぽすと`
+    : `おすすめの曲を教えてください！\n#おとぽすと`;
+  const xShareUrl = buildXShareUrl(xShareText, pageUrl);
 
   return (
     <div className="min-h-screen flex flex-col">
@@ -98,61 +87,60 @@ export default function BoxPage() {
           </div>
         )}
 
-        {/* 箱ヘッダー */}
-        <div className="bg-surface border border-border rounded-2xl p-5 mb-4">
-          <div className="flex items-start justify-between gap-3 mb-4">
-            <div className="flex items-center gap-3">
-              <Image src="/logo.png" alt="" width={40} height={40} />
-              <div>
-                <p className="text-xs text-text-muted mb-0.5">おとぽすと</p>
-                <h1 className="font-bold text-text-primary leading-snug">
-                  {box.title || DEFAULT_BOX_TITLE}
-                </h1>
-              </div>
-            </div>
-            <Link
-              href={`/box/${id}/manage`}
-              className="shrink-0 text-xs text-text-secondary hover:text-text-primary border border-border rounded-xl px-3 py-1.5 transition-colors"
-            >
-              管理する
-            </Link>
-          </div>
-
-          {/* シェアボタン */}
-          <div className="flex gap-2">
-            <button
-              onClick={handleShare}
-              className="flex-1 flex items-center justify-center gap-2 bg-primary hover:bg-primary-hover text-white text-sm font-semibold rounded-xl py-2.5 transition-colors"
-            >
-              <Share2 size={15} />
-              シェアする
-            </button>
-            <a
-              href={xShareUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex items-center justify-center gap-1.5 border border-border rounded-xl px-4 py-2.5 text-sm text-text-secondary hover:text-text-primary hover:border-text-primary transition-colors font-semibold"
-            >
-              X でシェア
-            </a>
-            <button
-              onClick={copyUrl}
-              className="shrink-0 flex items-center gap-1.5 border border-border rounded-xl px-3 py-2.5 text-sm text-text-secondary hover:text-text-primary transition-colors"
-              title="URLをコピー"
-            >
-              {copied ? <Check size={15} className="text-primary" /> : <Copy size={15} />}
-            </button>
-          </div>
+        {/* お題 */}
+        <div className="mb-6">
+          <p className="text-xs text-text-muted mb-1.5 flex items-center gap-1.5">
+            <Image src="/logo.png" alt="" width={14} height={14} />
+            おとぽすと
+          </p>
+          <h1 className="text-2xl font-bold text-text-primary leading-snug">
+            {box.title || DEFAULT_BOX_TITLE}
+          </h1>
         </div>
 
-        {/* 投稿ボタン */}
+        {/* 投稿CTA */}
         <Link
           href={`/box/${id}/post`}
-          className="flex items-center justify-center gap-2 w-full bg-primary hover:bg-primary-hover text-white font-semibold rounded-2xl py-3 text-sm transition-colors mb-6"
+          className="group flex items-center justify-between w-full bg-primary hover:bg-primary-hover text-white rounded-2xl px-5 py-4 mb-4 transition-colors"
         >
-          <Music size={15} />
-          曲を届ける
+          <div className="flex items-center gap-3">
+            <div className="w-9 h-9 rounded-xl bg-white/20 flex items-center justify-center shrink-0">
+              <Music size={18} />
+            </div>
+            <div className="text-left">
+              <p className="font-bold text-base leading-snug">曲を届ける</p>
+              <p className="text-xs text-white/75 mt-0.5">おすすめの曲を教えてあげよう</p>
+            </div>
+          </div>
+          <ChevronRight size={18} className="shrink-0 opacity-70 group-hover:translate-x-0.5 transition-transform" />
         </Link>
+
+        {/* オーナー向けアクション */}
+        <div className="flex items-center gap-3 mb-8 px-1">
+          <a
+            href={xShareUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-sm text-text-secondary hover:text-text-primary transition-colors"
+          >
+            Xでポスト
+          </a>
+          <span className="text-border">·</span>
+          <button
+            onClick={copyUrl}
+            className="flex items-center gap-1 text-sm text-text-secondary hover:text-text-primary transition-colors"
+          >
+            {copied ? <Check size={13} className="text-primary" /> : <Copy size={13} />}
+            {copied ? "コピー済み" : "URLをコピー"}
+          </button>
+          <span className="text-border">·</span>
+          <Link
+            href={`/box/${id}/manage`}
+            className="text-sm text-text-secondary hover:text-text-primary transition-colors"
+          >
+            返信・削除する
+          </Link>
+        </div>
 
         {/* 投稿一覧 */}
         {submissions.length === 0 ? (
@@ -161,6 +149,9 @@ export default function BoxPage() {
           </div>
         ) : (
           <div className="flex flex-col gap-3">
+            <p className="text-xs text-text-muted font-medium px-1">
+              届いた曲 {submissions.length}件
+            </p>
             {tracksLoading && (
               <p className="text-xs text-text-muted text-center py-2">
                 楽曲情報を読み込み中...
