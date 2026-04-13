@@ -63,6 +63,11 @@
 
 N+1 を防ぐため、返信（Reply）は Submission ドキュメントにインラインで埋め込む。
 
+iTunes API の利用規約上、`artworkUrl`・`previewUrl`・`trackViewUrl` は Firestore に保存せず、
+表示時に iTunes Lookup API でまとめて取得する。
+
+**Firestore に保存するフィールド**
+
 | フィールド | 型 | 説明 |
 |---|---|---|
 | `id` | string | 自動生成ID |
@@ -70,13 +75,18 @@ N+1 を防ぐため、返信（Reply）は Submission ドキュメントにイ�
 | `trackId` | string | iTunes トラックID |
 | `trackName` | string | 楽曲名 |
 | `artistName` | string | アーティスト名 |
-| `artworkUrl` | string | ジャケット画像URL（iTunes CDN）|
-| `previewUrl` | string | Apple Music Preview URL |
-| `trackViewUrl` | string | Apple Music / iTunes Store URL |
 | `comment` | string | 一言コメント（任意） |
 | `nickname` | string | 投稿者ニックネーム（未入力時は「匿名」）|
 | `createdAt` | timestamp | 投稿日時 |
 | `reply` | object \| null | オーナーの返信（以下参照） |
+
+**表示時に iTunes Lookup API から取得するフィールド**
+
+| フィールド | 説明 |
+|---|---|
+| `artworkUrl` | ジャケット画像URL |
+| `previewUrl` | Apple Music Preview URL |
+| `trackViewUrl` | Apple Music / iTunes Store URL |
 
 **reply オブジェクト（インライン）**
 

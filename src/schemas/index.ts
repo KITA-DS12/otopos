@@ -13,12 +13,10 @@ export const authBoxSchema = z.object({
 });
 
 export const createSubmissionSchema = z.object({
+  // iTunes から取得した ID と基本情報のみ保存する（artworkUrl 等は保存しない）
   trackId: z.string().min(1),
   trackName: z.string().min(1).max(200),
   artistName: z.string().min(1).max(200),
-  artworkUrl: z.string().url(),
-  previewUrl: z.string().url(),
-  trackViewUrl: z.string().url(),
   comment: z.string().max(300).optional().default(""),
   nickname: z.string().max(50).optional().default("匿名"),
 });
