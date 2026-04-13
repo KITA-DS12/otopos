@@ -3,10 +3,31 @@
 import Image from "next/image";
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { ChevronRight, AlertCircle } from "lucide-react";
+import { ChevronRight, AlertCircle, ExternalLink } from "lucide-react";
+import Link from "next/link";
 import Header from "@/components/Header";
 
 const OWNER_NAME_KEY = "otopost_owner_name";
+const MY_BOXES_KEY = "otopost_my_boxes";
+const MAX_MY_BOXES = 5;
+
+type SavedBox = {
+  id: string;
+  title: string;
+  ownerName: string;
+  createdAt: string;
+};
+
+function saveBox(box: SavedBox) {
+  const existing: SavedBox[] = JSON.parse(localStorage.getItem(MY_BOXES_KEY) ?? "[]");
+  const updated = [box, ...existing.filter((b) => b.id !== box.id)].slice(0, MAX_MY_BOXES);
+  localStorage.setItem(MY_BOXES_KEY, JSON.stringify(updated));
+}
+
+function formatDate(iso: string) {
+  const d = new Date(iso);
+  return `${d.getMonth() + 1}/${d.getDate()}`;
+}
 
 export default function HomePage() {
   const router = useRouter();
@@ -15,10 +36,13 @@ export default function HomePage() {
   const [passphrase, setPassphrase] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [myBoxes, setMyBoxes] = useState<SavedBox[]>([]);
 
   useEffect(() => {
-    const saved = localStorage.getItem(OWNER_NAME_KEY);
-    if (saved) setOwnerName(saved);
+    const savedName = localStorage.getItem(OWNER_NAME_KEY);
+    if (savedName) setOwnerName(savedName);
+    const savedBoxes: SavedBox[] = JSON.parse(localStorage.getItem(MY_BOXES_KEY) ?? "[]");
+    setMyBoxes(savedBoxes);
   }, []);
 
   async function handleSubmit(e: React.FormEvent) {
@@ -37,6 +61,7 @@ export default function HomePage() {
       const json = await res.json();
       if (!res.ok) throw new Error(json.error ?? "エラーが発生しました");
       localStorage.setItem(OWNER_NAME_KEY, ownerName.trim());
+      saveBox({ id: json.id, title: title.trim(), ownerName: ownerName.trim(), createdAt: new Date().toISOString() });
       router.push(`/box/${json.id}?created=1`);
     } catch (e) {
       setError(e instanceof Error ? e.message : "エラーが発生しました");
@@ -50,6 +75,36 @@ export default function HomePage() {
       <Header />
 
       <main className="flex-1 flex flex-col items-center justify-center px-4 py-12">
+
+        {/* 最近作った箱（ある場合のみ表示） */}
+        {myBoxes.length > 0 && (
+          <div className="w-full max-w-md mb-8">
+            <div className="flex items-baseline justify-between mb-2 px-1">
+              <p className="text-sm font-semibold text-text-primary">最近作った箱</p>
+            </div>
+            <div className="flex gap-2.5 overflow-x-auto pb-1 -mx-1 px-1">
+              {myBoxes.map((box) => (
+                <Link
+                  key={box.id}
+                  href={`/box/${box.id}`}
+                  className="shrink-0 w-40 bg-surface border border-border rounded-2xl p-3.5 hover:border-primary/40 transition-colors flex flex-col justify-between gap-2"
+                >
+                  <p className="text-sm font-medium text-text-primary line-clamp-2 leading-snug">
+                    {box.title}
+                  </p>
+                  <div className="flex items-center justify-between">
+                    <p className="text-xs text-text-muted">{formatDate(box.createdAt)}</p>
+                    <ExternalLink size={11} className="text-text-muted" />
+                  </div>
+                </Link>
+              ))}
+            </div>
+            <p className="text-[11px] text-text-muted mt-2 px-1 leading-relaxed">
+              この一覧はこの端末のブラウザに保存されています。一定期間後に削除される場合があるため、箱のURLはメモしておくことをおすすめします。
+            </p>
+          </div>
+        )}
+
         <div className="text-center mb-10">
           <Image
             src="/logo.png"
