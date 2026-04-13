@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { ChevronRight, AlertCircle, ArrowRight } from "lucide-react";
+import { ChevronRight, AlertCircle, ChevronLeft } from "lucide-react";
 import Link from "next/link";
 import Header from "@/components/Header";
 
@@ -71,16 +71,19 @@ export default function HomePage() {
     }
   }
 
+  const prevBox = () => setCarouselIndex((i) => Math.max(0, i - 1));
+  const nextBox = () => setCarouselIndex((i) => Math.min(myBoxes.length - 1, i + 1));
+
   return (
     <div className="min-h-screen flex flex-col">
       <Header />
 
-      <main className="flex-1 flex flex-col items-center px-4 py-10">
+      <main className="flex-1 flex flex-col items-center px-4 py-16">
 
         {/* ヒーロー */}
-        <div className="text-center mb-8">
-          <Image src="/logo.png" alt="" width={56} height={56} className="mx-auto mb-3" />
-          <h1 className="text-2xl font-bold text-text-primary mb-1.5">
+        <div className="text-center mb-12">
+          <Image src="/logo.png" alt="" width={56} height={56} className="mx-auto mb-4" />
+          <h1 className="text-2xl font-bold text-text-primary mb-2">
             好きな曲を、届けてもらおう。
           </h1>
           <p className="text-text-secondary text-sm leading-relaxed">
@@ -89,8 +92,8 @@ export default function HomePage() {
         </div>
 
         {/* フォーム */}
-        <div className="w-full max-w-md bg-surface border border-border rounded-2xl p-6 mb-6">
-          <h2 className="font-semibold text-text-primary mb-4">箱をつくる</h2>
+        <div className="w-full max-w-md bg-surface border border-border rounded-2xl p-6 mb-10">
+          <h2 className="font-semibold text-text-primary mb-5">箱をつくる</h2>
           <form onSubmit={handleSubmit} className="flex flex-col gap-4">
             <div>
               <label className="block text-sm text-text-secondary mb-1">
@@ -165,33 +168,48 @@ export default function HomePage() {
           </form>
         </div>
 
-        {/* 最近作った箱（カルーセル） */}
+        {/* 最近作った箱 */}
         {myBoxes.length > 0 && (
           <div className="w-full max-w-md">
             <p className="text-xs font-medium text-text-secondary mb-3 px-1">最近作った箱</p>
 
-            {/* カード */}
-            <div className="overflow-hidden rounded-2xl">
-              <div
-                className="flex transition-transform duration-300 ease-in-out"
-                style={{ transform: `translateX(-${carouselIndex * 100}%)` }}
+            {/* カルーセル：矢印はカード外 */}
+            <div className="flex items-center gap-2">
+              <button
+                onClick={prevBox}
+                disabled={carouselIndex === 0}
+                className="shrink-0 w-8 h-8 flex items-center justify-center rounded-full border border-border bg-surface hover:bg-bg disabled:opacity-30 transition-colors"
               >
-                {myBoxes.map((box) => (
-                  <Link
-                    key={box.id}
-                    href={`/box/${box.id}`}
-                    className="w-full shrink-0 bg-surface border border-border rounded-2xl p-5 flex items-center justify-between gap-4 hover:border-primary/40 transition-colors"
-                  >
-                    <div className="min-w-0">
-                      <p className="font-semibold text-text-primary truncate mb-1">{box.title}</p>
+                <ChevronLeft size={16} className="text-text-secondary" />
+              </button>
+
+              <div className="flex-1 overflow-hidden rounded-2xl">
+                <div
+                  className="flex transition-transform duration-300 ease-in-out"
+                  style={{ transform: `translateX(-${carouselIndex * 100}%)` }}
+                >
+                  {myBoxes.map((box) => (
+                    <Link
+                      key={box.id}
+                      href={`/box/${box.id}`}
+                      className="w-full shrink-0 bg-surface border border-border rounded-2xl px-5 py-4 block hover:border-primary/40 transition-colors"
+                    >
+                      <p className="font-semibold text-text-primary truncate mb-1.5">{box.title}</p>
                       <p className="text-xs text-text-muted">
                         {box.ownerName} · {formatDate(box.createdAt)}
                       </p>
-                    </div>
-                    <ArrowRight size={16} className="shrink-0 text-text-muted" />
-                  </Link>
-                ))}
+                    </Link>
+                  ))}
+                </div>
               </div>
+
+              <button
+                onClick={nextBox}
+                disabled={carouselIndex === myBoxes.length - 1}
+                className="shrink-0 w-8 h-8 flex items-center justify-center rounded-full border border-border bg-surface hover:bg-bg disabled:opacity-30 transition-colors"
+              >
+                <ChevronRight size={16} className="text-text-secondary" />
+              </button>
             </div>
 
             {/* ドットインジケーター */}
@@ -212,8 +230,10 @@ export default function HomePage() {
             )}
 
             {/* 注意書き */}
-            <p className="text-[11px] text-text-muted mt-3 px-1 leading-relaxed">
-              この一覧はこの端末のブラウザに保存されています。一定期間後に削除される場合があるため、箱のURLはメモしておくことをおすすめします。
+            <p className="text-[11px] text-text-muted mt-4 px-1 leading-relaxed">
+              この一覧はブラウザに保存されています。
+              <br />
+              一定期間で一覧から削除されるため、箱のURLはメモしておくことを推奨します。
             </p>
           </div>
         )}
