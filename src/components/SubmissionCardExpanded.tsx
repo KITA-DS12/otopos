@@ -18,7 +18,7 @@ export default function SubmissionCardExpanded({ submission, track, boxId, owner
   return (
     <div className="bg-surface border border-border rounded-2xl overflow-hidden">
       {/* ジャケット + 曲情報 */}
-      <Link href={`/box/${boxId}/submissions/${submission.id}`} className="block p-4 hover:bg-bg transition-colors">
+      <Link href={`/box/${boxId}/submissions/${submission.id}`} className="block p-4 hover:bg-white/5 transition-colors">
         <div className="flex gap-3 items-center">
           <div className="shrink-0 w-16 h-16 rounded-xl overflow-hidden bg-border">
             {artworkUrl ? (
@@ -39,7 +39,7 @@ export default function SubmissionCardExpanded({ submission, track, boxId, owner
 
             {/* 投稿者コメント */}
             {submission.comment && (
-              <div className="mt-2 bg-bg rounded-xl px-3 py-2">
+              <div className="mt-2 bg-white/8 rounded-xl px-3 py-2">
                 <p className="text-sm text-text-primary leading-relaxed line-clamp-3">
                   {submission.comment}
                 </p>

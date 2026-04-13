@@ -46,7 +46,7 @@ export default function SubmissionCard({ submission, track, boxId, ownerName }: 
 
           {/* 投稿者コメント */}
           {submission.comment && (
-            <div className="mt-2 bg-bg rounded-xl px-3 py-2">
+            <div className="mt-2 bg-white/8 rounded-xl px-3 py-2">
               <p className="text-sm text-text-primary leading-relaxed line-clamp-2">
                 {submission.comment}
               </p>
