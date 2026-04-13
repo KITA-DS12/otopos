@@ -46,10 +46,10 @@ export default function HomePage() {
 
   return (
     <div className="min-h-screen flex flex-col">
-      <header className="bg-surface border-b border-border">
-        <div className="max-w-2xl mx-auto px-4 h-14 flex items-center gap-2">
+      <header className="bg-surface border-b border-border/50">
+        <div className="max-w-2xl mx-auto px-4 h-14 flex items-center gap-2.5">
           <Image src="/logo.png" alt="おとぽすと" width={28} height={28} />
-          <span className="font-bold text-lg tracking-tight">おとぽすと</span>
+          <span className="text-[17px] font-semibold text-primary tracking-[0.08em]">おとぽすと</span>
         </div>
       </header>
 
