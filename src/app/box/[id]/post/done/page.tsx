@@ -3,6 +3,7 @@
 import { useParams, useSearchParams } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
+import { Music } from "lucide-react";
 
 export default function DonePage() {
   const { id } = useParams<{ id: string }>();
@@ -28,7 +29,9 @@ export default function DonePage() {
           </div>
         )}
 
-        <p className="text-3xl mb-3">🎵</p>
+        <div className="w-10 h-10 rounded-full bg-primary-light flex items-center justify-center mb-3">
+          <Music size={20} className="text-primary" />
+        </div>
         <h1 className="font-bold text-xl text-text-primary mb-1">届けました！</h1>
         <p className="text-sm text-text-secondary mb-0.5">{trackName}</p>
         <p className="text-xs text-text-muted mb-8">{artistName}</p>
