@@ -44,11 +44,11 @@ export default function SubmissionCard({ submission, track, boxId, ownerName }: 
             {submission.artistName}
           </p>
 
-          {/* 投稿者コメント（吹き出し風） */}
+          {/* 投稿者コメント */}
           {submission.comment && (
-            <div className="mt-2">
+            <div className="mt-2 bg-bg rounded-xl px-3 py-2">
               <p className="text-sm text-text-primary leading-relaxed line-clamp-2">
-                「{submission.comment}」
+                {submission.comment}
               </p>
             </div>
           )}

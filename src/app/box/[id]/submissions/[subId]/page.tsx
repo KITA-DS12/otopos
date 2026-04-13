@@ -110,9 +110,11 @@ export default function SubmissionDetailPage() {
           {/* コメント */}
           <div className="mt-4 pt-4 border-t border-border">
             {submission.comment && (
-              <p className="text-sm text-text-primary leading-relaxed mb-2">
-                「{submission.comment}」
-              </p>
+              <div className="bg-bg rounded-xl px-3 py-2.5 mb-2">
+                <p className="text-sm text-text-primary leading-relaxed">
+                  {submission.comment}
+                </p>
+              </div>
             )}
             <p className="text-xs text-text-muted">by {submission.nickname}</p>
           </div>
