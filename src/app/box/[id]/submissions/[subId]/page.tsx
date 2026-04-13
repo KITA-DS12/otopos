@@ -139,7 +139,7 @@ export default function SubmissionDetailPage() {
         {submission.reply && (
           <div className="bg-primary-light border border-primary/20 rounded-2xl p-4">
             <p className="text-xs text-primary font-semibold mb-1.5">
-              {ownerName}からの返信
+              {ownerName}（オーナー）からの返信
             </p>
             <p className="text-sm text-text-primary leading-relaxed">
               {submission.reply.comment}

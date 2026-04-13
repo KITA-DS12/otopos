@@ -61,7 +61,7 @@ export default function SubmissionCardExpanded({ submission, track, boxId, owner
       {submission.reply && (
         <div className="mx-4 mb-4 pl-3 border-l-2 border-primary/30">
           <p className="text-xs text-primary font-medium mb-0.5">
-            {ownerName ?? "オーナー"}からの返信
+            {ownerName ?? "匿名"}（オーナー）からの返信
           </p>
           <p className="text-sm text-text-primary leading-relaxed">
             {submission.reply.comment}
