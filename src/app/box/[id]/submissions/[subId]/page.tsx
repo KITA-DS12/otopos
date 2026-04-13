@@ -108,17 +108,14 @@ export default function SubmissionDetailPage() {
           </div>
 
           {/* コメント */}
-          {submission.comment && (
-            <div className="mt-4 pt-4 border-t border-border">
-              <p className="text-sm text-text-primary leading-relaxed">
-                {submission.comment}
+          <div className="mt-4 pt-4 border-t border-border">
+            {submission.comment && (
+              <p className="text-sm text-text-primary leading-relaxed mb-2">
+                「{submission.comment}」
               </p>
-              <p className="text-xs text-text-muted mt-2">{submission.nickname}</p>
-            </div>
-          )}
-          {!submission.comment && (
-            <p className="text-xs text-text-muted mt-3">{submission.nickname}</p>
-          )}
+            )}
+            <p className="text-xs text-text-muted">by {submission.nickname}</p>
+          </div>
         </div>
 
         {/* Apple Music embed プレイヤー */}

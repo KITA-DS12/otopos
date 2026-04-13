@@ -47,15 +47,12 @@ export default function SubmissionCard({ submission, track, boxId, ownerName }: 
           {/* 投稿者コメント（吹き出し風） */}
           {submission.comment && (
             <div className="mt-2">
-              <p className="text-xs text-text-muted mb-0.5">{submission.nickname}</p>
               <p className="text-sm text-text-primary leading-relaxed line-clamp-2">
                 「{submission.comment}」
               </p>
             </div>
           )}
-          {!submission.comment && (
-            <p className="text-xs text-text-muted mt-2">{submission.nickname}</p>
-          )}
+          <p className="text-xs text-text-muted mt-1.5">by {submission.nickname}</p>
         </div>
       </div>
 
