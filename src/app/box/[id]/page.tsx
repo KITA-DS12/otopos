@@ -104,13 +104,10 @@ export default function BoxPage() {
 
         {/* お題 */}
         <div className="mb-6">
-          <p className="text-xs text-text-muted mb-1.5 flex items-center gap-1.5">
-            <Image src="/logo.png" alt="" width={14} height={14} />
-            おとぽすと
-          </p>
-          <h1 className="text-2xl font-bold text-text-primary leading-snug">
+          <h1 className="text-2xl font-bold text-text-primary leading-snug mb-1">
             {box.title || DEFAULT_BOX_TITLE}
           </h1>
+          <p className="text-sm text-text-secondary">by {box.ownerName}</p>
         </div>
 
         {/* 投稿CTA */}
@@ -131,24 +128,25 @@ export default function BoxPage() {
         </Link>
 
         {/* オーナー向けアクション */}
-        <div className="flex items-center gap-3 mb-8 px-1">
-          <a
-            href={xShareUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-sm text-text-secondary hover:text-text-primary transition-colors"
-          >
-            Xでポスト
-          </a>
-          <span className="text-border">·</span>
-          <button
-            onClick={copyUrl}
-            className="flex items-center gap-1 text-sm text-text-secondary hover:text-text-primary transition-colors"
-          >
-            {copied ? <Check size={13} className="text-primary" /> : <Copy size={13} />}
-            {copied ? "コピー済み" : "URLをコピー"}
-          </button>
-          <span className="text-border">·</span>
+        <div className="flex items-center justify-between mb-8 px-1">
+          <div className="flex items-center gap-3">
+            <a
+              href={xShareUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-sm text-text-secondary hover:text-text-primary transition-colors"
+            >
+              Xでポスト
+            </a>
+            <span className="text-border">·</span>
+            <button
+              onClick={copyUrl}
+              className="flex items-center gap-1 text-sm text-text-secondary hover:text-text-primary transition-colors"
+            >
+              {copied ? <Check size={13} className="text-primary" /> : <Copy size={13} />}
+              {copied ? "コピー済み" : "URLをコピー"}
+            </button>
+          </div>
           <Link
             href={`/box/${id}/manage`}
             className="flex items-center gap-1 text-sm text-text-secondary hover:text-text-primary transition-colors"
