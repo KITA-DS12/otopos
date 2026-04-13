@@ -17,6 +17,7 @@ export async function GET(
   return NextResponse.json({
     id: doc.id,
     title: data.title || DEFAULT_BOX_TITLE,
+    ownerName: data.ownerName || "匿名",
     createdAt: data.createdAt,
   });
 }

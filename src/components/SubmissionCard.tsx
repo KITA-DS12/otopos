@@ -8,9 +8,10 @@ type Props = {
   submission: StoredSubmission;
   track: ItunesTrack | undefined;
   boxId: string;
+  ownerName?: string;
 };
 
-export default function SubmissionCard({ submission, track, boxId }: Props) {
+export default function SubmissionCard({ submission, track, boxId, ownerName }: Props) {
   const artworkUrl = track?.artworkUrl100.replace("100x100", "300x300");
 
   return (
@@ -43,20 +44,27 @@ export default function SubmissionCard({ submission, track, boxId }: Props) {
             {submission.artistName}
           </p>
 
+          {/* 投稿者コメント（吹き出し風） */}
           {submission.comment && (
-            <p className="text-sm text-text-primary mt-2 line-clamp-2">
-              {submission.comment}
-            </p>
+            <div className="mt-2">
+              <p className="text-xs text-text-muted mb-0.5">{submission.nickname}</p>
+              <p className="text-sm text-text-primary leading-relaxed line-clamp-2">
+                「{submission.comment}」
+              </p>
+            </div>
           )}
-
-          <p className="text-xs text-text-muted mt-2">{submission.nickname}</p>
+          {!submission.comment && (
+            <p className="text-xs text-text-muted mt-2">{submission.nickname}</p>
+          )}
         </div>
       </div>
 
-      {/* 返信 */}
+      {/* オーナーの返信 */}
       {submission.reply && (
         <div className="mt-3 pl-3 border-l-2 border-primary/30">
-          <p className="text-xs text-primary font-medium mb-0.5">返信</p>
+          <p className="text-xs text-primary font-medium mb-0.5">
+            {ownerName ?? "オーナー"}からの返信
+          </p>
           <p className="text-sm text-text-primary leading-relaxed line-clamp-3">
             {submission.reply.comment}
           </p>

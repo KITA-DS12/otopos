@@ -26,6 +26,7 @@ export type Submission = StoredSubmission & {
 export type Box = {
   id: string;
   title: string;
+  ownerName: string;
   createdAt: string; // ISO 8601
 };
 

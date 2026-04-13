@@ -124,7 +124,7 @@ export default function BoxPage() {
             </div>
             <div className="text-left">
               <p className="font-bold text-base leading-snug">曲を届ける</p>
-              <p className="text-xs text-white/75 mt-0.5">おすすめの曲を教えてあげよう</p>
+              <p className="text-xs text-white/75 mt-0.5">あなたのおすすめ曲を届けよう</p>
             </div>
           </div>
           <ChevronRight size={18} className="shrink-0 opacity-70 group-hover:translate-x-0.5 transition-transform" />
@@ -223,6 +223,7 @@ export default function BoxPage() {
                     submission={sub}
                     track={trackMap[sub.trackId]}
                     boxId={id}
+                    ownerName={box.ownerName}
                   />
                 ))
               : submissions.map((sub) => (
@@ -231,6 +232,7 @@ export default function BoxPage() {
                     submission={sub}
                     track={trackMap[sub.trackId]}
                     boxId={id}
+                    ownerName={box.ownerName}
                   />
                 ))}
           </div>

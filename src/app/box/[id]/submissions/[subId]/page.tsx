@@ -14,12 +14,15 @@ export default function SubmissionDetailPage() {
 
   const [submission, setSubmission] = useState<StoredSubmission | null>(null);
   const [track, setTrack] = useState<ItunesTrack | null>(null);
+  const [ownerName, setOwnerName] = useState<string>("匿名");
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    fetch(`/api/v1/boxes/${id}/submissions`)
-      .then((r) => r.json())
-      .then(async (json) => {
+    Promise.all([
+      fetch(`/api/v1/boxes/${id}`).then((r) => r.json()),
+      fetch(`/api/v1/boxes/${id}/submissions`).then((r) => r.json()),
+    ]).then(async ([boxData, json]) => {
+      setOwnerName(boxData.ownerName ?? "匿名");
         const found = (json.submissions as StoredSubmission[]).find(
           (s) => s.id === subId
         );
@@ -36,7 +39,7 @@ export default function SubmissionDetailPage() {
         );
         if (item) setTrack(item);
       })
-      .finally(() => setLoading(false));
+    .finally(() => setLoading(false));
   }, [id, subId]);
 
   if (loading) {
@@ -138,7 +141,9 @@ export default function SubmissionDetailPage() {
         {/* オーナーの返信 */}
         {submission.reply && (
           <div className="bg-primary-light border border-primary/20 rounded-2xl p-4">
-            <p className="text-xs text-primary font-semibold mb-1.5">返信</p>
+            <p className="text-xs text-primary font-semibold mb-1.5">
+              {ownerName}からの返信
+            </p>
             <p className="text-sm text-text-primary leading-relaxed">
               {submission.reply.comment}
             </p>

@@ -2,6 +2,7 @@ import { z } from "zod";
 
 export const createBoxSchema = z.object({
   title: z.string().min(1, "お題を入力してください").max(100),
+  ownerName: z.string().min(1, "あなたの名前を入力してください").max(50),
   passphrase: z
     .string()
     .min(8, "合言葉は8文字以上で設定してください")

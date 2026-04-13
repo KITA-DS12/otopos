@@ -9,9 +9,10 @@ type Props = {
   submission: StoredSubmission;
   track: ItunesTrack | undefined;
   boxId: string;
+  ownerName?: string;
 };
 
-export default function SubmissionCardExpanded({ submission, track, boxId }: Props) {
+export default function SubmissionCardExpanded({ submission, track, boxId, ownerName }: Props) {
   const artworkUrl = track?.artworkUrl100.replace("100x100", "600x600");
 
   return (
@@ -35,12 +36,19 @@ export default function SubmissionCardExpanded({ submission, track, boxId }: Pro
           <div className="flex-1 min-w-0">
             <p className="font-bold text-text-primary truncate">{submission.trackName}</p>
             <p className="text-sm text-text-secondary truncate mt-0.5">{submission.artistName}</p>
+
+            {/* 投稿者コメント（吹き出し風） */}
             {submission.comment && (
-              <p className="text-sm text-text-primary mt-2 leading-relaxed line-clamp-3">
-                {submission.comment}
-              </p>
+              <div className="mt-2">
+                <p className="text-xs text-text-muted mb-0.5">{submission.nickname}</p>
+                <p className="text-sm text-text-primary leading-relaxed line-clamp-3">
+                  「{submission.comment}」
+                </p>
+              </div>
             )}
-            <p className="text-xs text-text-muted mt-2">{submission.nickname}</p>
+            {!submission.comment && (
+              <p className="text-xs text-text-muted mt-2">{submission.nickname}</p>
+            )}
           </div>
         </div>
       </Link>
@@ -52,10 +60,12 @@ export default function SubmissionCardExpanded({ submission, track, boxId }: Pro
         </div>
       )}
 
-      {/* 返信 */}
+      {/* オーナーの返信 */}
       {submission.reply && (
         <div className="mx-4 mb-4 pl-3 border-l-2 border-primary/30">
-          <p className="text-xs text-primary font-medium mb-0.5">返信</p>
+          <p className="text-xs text-primary font-medium mb-0.5">
+            {ownerName ?? "オーナー"}からの返信
+          </p>
           <p className="text-sm text-text-primary leading-relaxed">
             {submission.reply.comment}
           </p>

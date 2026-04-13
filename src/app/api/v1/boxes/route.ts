@@ -14,12 +14,13 @@ export async function POST(req: NextRequest) {
     );
   }
 
-  const { title, passphrase } = parsed.data;
+  const { title, ownerName, passphrase } = parsed.data;
   const passphraseHash = await bcrypt.hash(passphrase, 10);
   const id = nanoid(10);
 
   await adminDb.collection("boxes").doc(id).set({
-    title: title?.trim() || "",
+    title: title.trim(),
+    ownerName: ownerName.trim(),
     passphraseHash,
     createdAt: new Date().toISOString(),
   });

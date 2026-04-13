@@ -1,16 +1,24 @@
 "use client";
 
 import Image from "next/image";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { ChevronRight, AlertCircle } from "lucide-react";
 
+const OWNER_NAME_KEY = "otopost_owner_name";
+
 export default function HomePage() {
   const router = useRouter();
+  const [ownerName, setOwnerName] = useState("");
   const [title, setTitle] = useState("");
   const [passphrase, setPassphrase] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+
+  useEffect(() => {
+    const saved = localStorage.getItem(OWNER_NAME_KEY);
+    if (saved) setOwnerName(saved);
+  }, []);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -23,10 +31,11 @@ export default function HomePage() {
       const res = await fetch("/api/v1/boxes", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ title: title.trim() || undefined, passphrase }),
+        body: JSON.stringify({ title: title.trim(), ownerName: ownerName.trim(), passphrase }),
       });
       const json = await res.json();
       if (!res.ok) throw new Error(json.error ?? "エラーが発生しました");
+      localStorage.setItem(OWNER_NAME_KEY, ownerName.trim());
       router.push(`/box/${json.id}?created=1`);
     } catch (e) {
       setError(e instanceof Error ? e.message : "エラーが発生しました");
@@ -66,6 +75,22 @@ export default function HomePage() {
         <div className="w-full max-w-md bg-surface border border-border rounded-2xl p-6">
           <h2 className="font-semibold text-text-primary mb-4">箱をつくる</h2>
           <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+            <div>
+              <label className="block text-sm text-text-secondary mb-1">
+                あなたの名前
+                <span className="text-primary ml-1">*</span>
+              </label>
+              <input
+                type="text"
+                value={ownerName}
+                onChange={(e) => setOwnerName(e.target.value)}
+                maxLength={50}
+                placeholder="投稿者に表示されます"
+                required
+                className="w-full border border-border rounded-xl px-3 py-2.5 text-sm bg-bg placeholder:text-text-muted focus:outline-none focus:border-primary transition-colors"
+              />
+            </div>
+
             <div>
               <label className="block text-sm text-text-secondary mb-1">
                 お題
@@ -114,7 +139,7 @@ export default function HomePage() {
 
             <button
               type="submit"
-              disabled={loading || !title.trim() || passphrase.length < 8}
+              disabled={loading || !ownerName.trim() || !title.trim() || passphrase.length < 8}
               className="flex items-center justify-center gap-1 bg-primary hover:bg-primary-hover disabled:opacity-50 text-white font-semibold rounded-xl py-2.5 text-sm transition-colors"
             >
               {loading ? "作成中..." : "箱をつくる"}
