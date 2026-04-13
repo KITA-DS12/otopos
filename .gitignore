@@ -16,7 +16,12 @@ out/
 firebase-debug.log
 firestore-debug.log
 
+# firebase
+.agents/settings.local.json
+skills-lock.json
+
 # misc
 .DS_Store
 *.log
 coverage/
+package-lock.json
