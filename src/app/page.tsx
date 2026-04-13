@@ -123,9 +123,9 @@ export default function HomePage() {
                 className="w-full border border-border rounded-xl px-3 py-2.5 text-sm bg-bg placeholder:text-text-muted focus:outline-none focus:border-primary transition-colors"
               />
               <p className="text-xs text-text-muted mt-1.5">
-                8文字以上。忘れると戻すことができません。
+                8文字以上。忘れると取り戻せません。
                 <br />
-                普段使いのパスワードは使わないでください。
+                メールなどのパスワードは使わないでください。
               </p>
             </div>
 
