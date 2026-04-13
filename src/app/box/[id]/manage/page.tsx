@@ -154,7 +154,7 @@ export default function ManagePage() {
                   className="w-full border border-border rounded-xl px-3 py-2.5 text-sm bg-bg placeholder:text-text-muted focus:outline-none focus:border-primary transition-colors"
                 />
                 {authError && (
-                  <div className="flex items-center gap-2 text-sm text-red-600">
+                  <div className="flex items-center gap-2 text-sm text-red-400">
                     <AlertCircle size={13} />
                     {authError}
                   </div>
