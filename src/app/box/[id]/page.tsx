@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import { useParams, useSearchParams } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
@@ -28,6 +28,9 @@ export default function BoxPage() {
   const [loading, setLoading] = useState(true);
   const [copied, setCopied] = useState(false);
   const [viewMode, setViewMode] = useState<"list" | "card">("card");
+  const [showFab, setShowFab] = useState(false);
+
+  const ctaRef = useRef<HTMLAnchorElement>(null);
 
   useEffect(() => {
     const saved = localStorage.getItem(VIEW_KEY);
@@ -44,6 +47,18 @@ export default function BoxPage() {
       setLoading(false);
     });
   }, [id]);
+
+  // CTAが画面外に出たらFABを表示
+  useEffect(() => {
+    const el = ctaRef.current;
+    if (!el) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => setShowFab(!entry.isIntersecting),
+      { threshold: 0 }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [loading]);
 
   const trackIds = submissions.map((s) => s.trackId);
   const { data: trackMap, loading: tracksLoading } = useItunesLookup(trackIds);
@@ -112,6 +127,7 @@ export default function BoxPage() {
 
         {/* 投稿CTA */}
         <Link
+          ref={ctaRef}
           href={`/box/${id}/post`}
           className="group flex items-center justify-between w-full bg-primary hover:bg-primary-hover text-white rounded-2xl px-5 py-4 mb-4 transition-colors"
         >
@@ -236,6 +252,21 @@ export default function BoxPage() {
           </div>
         )}
       </main>
+
+      {/* FAB: CTAが見えなくなったら表示 */}
+      <div
+        className={`fixed bottom-6 right-6 z-40 transition-all duration-200 ${
+          showFab ? "opacity-100 translate-y-0 pointer-events-auto" : "opacity-0 translate-y-2 pointer-events-none"
+        }`}
+      >
+        <Link
+          href={`/box/${id}/post`}
+          className="flex items-center gap-2 bg-primary hover:bg-primary-hover text-white font-semibold rounded-full px-5 py-3 shadow-lg transition-colors"
+        >
+          <Music size={16} />
+          曲を届ける
+        </Link>
+      </div>
     </div>
   );
 }
