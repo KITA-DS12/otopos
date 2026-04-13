@@ -23,22 +23,21 @@ export default function SubmissionDetailPage() {
       fetch(`/api/v1/boxes/${id}/submissions`).then((r) => r.json()),
     ]).then(async ([boxData, json]) => {
       setOwnerName(boxData.ownerName ?? "匿名");
-        const found = (json.submissions as StoredSubmission[]).find(
-          (s) => s.id === subId
-        );
-        if (!found) return;
-        setSubmission(found);
+      const found = (json.submissions as StoredSubmission[]).find(
+        (s) => s.id === subId
+      );
+      if (!found) return;
+      setSubmission(found);
 
-        // iTunes Lookup で最新メタデータを取得
-        const lookupRes = await fetch(
-          `https://itunes.apple.com/lookup?id=${found.trackId}&entity=song&country=JP&lang=ja_jp`
-        );
-        const lookupJson = await lookupRes.json();
-        const item = lookupJson.results?.find(
-          (r: ItunesTrack) => String(r.trackId) === found.trackId
-        );
-        if (item) setTrack(item);
-      })
+      const lookupRes = await fetch(
+        `https://itunes.apple.com/lookup?id=${found.trackId}&entity=song&country=JP&lang=ja_jp`
+      );
+      const lookupJson = await lookupRes.json();
+      const item = lookupJson.results?.find(
+        (r: ItunesTrack) => String(r.trackId) === found.trackId
+      );
+      if (item) setTrack(item);
+    })
     .finally(() => setLoading(false));
   }, [id, subId]);
 
@@ -64,12 +63,13 @@ export default function SubmissionDetailPage() {
     );
   }
 
-  const artworkUrl = track?.artworkUrl100.replace("100x100", "600x600");
+  const artworkUrl = track?.artworkUrl100.replace("100x100", "600x600")
+    ?? submission.trackName; // fallback
 
   return (
     <div className="min-h-screen flex flex-col">
       <Header />
-      <main className="flex-1 max-w-2xl mx-auto w-full px-4 py-6">
+      <main className="flex-1 max-w-lg mx-auto w-full px-4 py-6">
         <Link
           href={`/box/${id}`}
           className="inline-flex items-center gap-1 text-sm text-text-secondary hover:text-text-primary mb-6 transition-colors"
@@ -78,64 +78,56 @@ export default function SubmissionDetailPage() {
           箱に戻る
         </Link>
 
-        {/* 楽曲情報 */}
-        <div className="bg-surface border border-border rounded-2xl p-5 mb-4">
-          <div className="flex gap-4">
-            <div className="shrink-0 w-20 h-20 rounded-xl overflow-hidden bg-border">
-              {artworkUrl && (
-                <Image
-                  src={artworkUrl}
-                  alt={submission.trackName}
-                  width={80}
-                  height={80}
-                  className="object-cover w-full h-full"
-                />
-              )}
-            </div>
-            <div className="flex-1 min-w-0 flex flex-col justify-center">
-              <p className="font-bold text-text-primary leading-snug">
-                {submission.trackName}
-              </p>
-              <p className="text-sm text-text-secondary mt-0.5">
-                {submission.artistName}
-              </p>
-              {track && (
-                <p className="text-xs text-text-muted mt-0.5">
-                  {track.collectionName}
-                </p>
-              )}
-            </div>
-          </div>
-
-          {/* コメント */}
-          <div className="mt-4 pt-4 border-t border-border">
-            {submission.comment && (
-              <div className="bg-bg rounded-xl px-3 py-2.5 mb-2">
-                <p className="text-sm text-text-primary leading-relaxed">
-                  {submission.comment}
-                </p>
-              </div>
+        {/* アートワーク + 楽曲情報 */}
+        <div className="flex flex-col items-center text-center mb-6">
+          <div className="w-48 h-48 rounded-2xl overflow-hidden shadow-lg bg-border mb-4 shrink-0">
+            {track?.artworkUrl100 && (
+              <Image
+                src={track.artworkUrl100.replace("100x100", "600x600")}
+                alt={submission.trackName}
+                width={192}
+                height={192}
+                className="object-cover w-full h-full"
+              />
             )}
-            <p className="text-xs text-text-muted">by {submission.nickname}</p>
           </div>
+          <h1 className="font-bold text-xl text-text-primary leading-snug mb-1">
+            {submission.trackName}
+          </h1>
+          <p className="text-sm text-text-secondary">{submission.artistName}</p>
+          {track?.collectionName && (
+            <p className="text-xs text-text-muted mt-0.5">{track.collectionName}</p>
+          )}
         </div>
 
-        {/* Apple Music embed プレイヤー */}
+        {/* 投稿者のコメント */}
+        <div className="mb-6">
+          {submission.comment && (
+            <div className="bg-surface border border-border rounded-2xl px-4 py-3 mb-2">
+              <p className="text-sm text-text-primary leading-relaxed">
+                {submission.comment}
+              </p>
+            </div>
+          )}
+          <p className="text-xs text-text-muted text-center">
+            by {submission.nickname}
+          </p>
+        </div>
+
+        {/* Apple Music embed */}
         {track?.trackViewUrl && (
-          <div className="mb-4">
+          <div className="mb-6">
             <AppleMusicEmbed trackViewUrl={track.trackViewUrl} />
-            {/* Apple Music バッジ（利用規約必須） */}
             <a
               href={track.trackViewUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex items-center justify-center mt-2"
+              className="flex items-center justify-center mt-3"
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src="/apple-music-badge.svg"
                 alt="Listen on Apple Music"
-                height={32}
                 className="h-8"
               />
             </a>
@@ -144,7 +136,7 @@ export default function SubmissionDetailPage() {
 
         {/* オーナーの返信 */}
         {submission.reply && (
-          <div className="bg-primary-light border border-primary/20 rounded-2xl p-4">
+          <div className="bg-primary-light border border-primary/20 rounded-2xl px-4 py-3">
             <p className="text-xs text-primary font-semibold mb-1.5">
               {ownerName}（オーナー）からの返信
             </p>
