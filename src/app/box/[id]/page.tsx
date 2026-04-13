@@ -136,7 +136,7 @@ export default function BoxPage() {
               rel="noopener noreferrer"
               className="text-sm text-text-secondary hover:text-text-primary transition-colors"
             >
-              Xで募集
+              Xで募集する
             </a>
             <span className="text-border">·</span>
             <button
