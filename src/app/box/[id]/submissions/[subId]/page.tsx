@@ -118,21 +118,6 @@ export default function SubmissionDetailPage() {
         {track?.trackViewUrl && (
           <div className="mb-6">
             <AppleMusicEmbed trackViewUrl={track.trackViewUrl} />
-            <a
-              href={track.trackViewUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex items-center justify-center mt-3"
-            >
-              <div className="bg-black rounded-xl px-4 py-2">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src="/apple-music-badge.svg"
-                  alt="Listen on Apple Music"
-                  className="h-5"
-                />
-              </div>
-            </a>
           </div>
         )}
 
