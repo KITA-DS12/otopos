@@ -8,6 +8,7 @@
 | UI | Tailwind CSS + Framer Motion + Lucide React | 高速なスタイリングとアニメーション |
 | データベース | Firebase Firestore | サーバーレス・従量課金・リアルタイム更新 |
 | ホスティング | Firebase Hosting | 低コスト・CDN・Firebase との親和性 |
+| ドメイン | otopost.app（Cloud Domains） | `.app` は HTTPS 強制・Google 管理で Firebase と親和性が高い |
 | OGP画像生成 | `next/og`（ImageResponse） | Edge Runtime でサーバーレス画像生成 |
 | バリデーション | Zod | スキーマ定義とランタイム検証を兼ねる |
 | 外部API | iTunes Search API | 無料・認証不要で楽曲検索・メタデータ取得 |

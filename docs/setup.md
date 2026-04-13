@@ -51,6 +51,42 @@ NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID=...
 NEXT_PUBLIC_FIREBASE_APP_ID=...
 ```
 
+### 7. カスタムドメインの設定（Cloud Domains + Firebase Hosting）
+
+**ドメイン**: `otopost.app`（`.app` TLD は HTTPS が強制されるため安全）
+
+#### 7-1. Cloud Domains でドメインを登録
+
+[Google Cloud Console](https://console.cloud.google.com/) → Network Services → Cloud Domains → ドメインを登録
+
+```
+ドメイン: otopost.app
+対象プロジェクト: Firebase プロジェクトと同じ GCP プロジェクト
+```
+
+#### 7-2. Firebase Hosting にカスタムドメインを追加
+
+Firebase Console → Hosting → カスタムドメインを追加
+
+1. ドメイン名を入力（`otopost.app`）
+2. Firebase が提示する DNS レコード（A レコードまたは TXT レコード）を確認する
+
+#### 7-3. DNS レコードを設定
+
+Cloud Domains → 登録したドメイン → DNS を管理 → レコードを追加
+
+Firebase Console に表示された値をそのまま入力する。
+
+| タイプ | ホスト名 | 値 |
+|---|---|---|
+| A | @ | Firebase が提示するIPアドレス |
+| A | www | Firebase が提示するIPアドレス |
+
+#### 7-4. SSL 証明書の自動発行を待つ
+
+DNS 伝播（数分〜数時間）後、Firebase が自動で SSL 証明書を発行する。  
+Firebase Console のホスティング画面でステータスが「接続済み」になれば完了。
+
 ## 開発環境のセットアップ
 
 ```bash
