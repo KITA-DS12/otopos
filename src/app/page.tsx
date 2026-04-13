@@ -76,7 +76,7 @@ export default function HomePage() {
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 maxLength={100}
-                placeholder="例：泣きたい夜に聴く曲、ドライブで流したい曲..."
+                placeholder="例：ドライブでオススメの曲を教えてください"
                 required
                 className="w-full border border-border rounded-xl px-3 py-2.5 text-sm bg-bg placeholder:text-text-muted focus:outline-none focus:border-primary transition-colors"
               />
@@ -88,13 +88,13 @@ export default function HomePage() {
                 <span className="text-primary ml-1">*</span>
               </label>
               <input
-                type="password"
+                type="text"
                 value={passphrase}
                 onChange={(e) => setPassphrase(e.target.value)}
                 minLength={8}
                 maxLength={100}
                 placeholder="返信・削除に使う合言葉"
-                autoComplete="new-password"
+                autoComplete="off"
                 required
                 className="w-full border border-border rounded-xl px-3 py-2.5 text-sm bg-bg placeholder:text-text-muted focus:outline-none focus:border-primary transition-colors"
               />
