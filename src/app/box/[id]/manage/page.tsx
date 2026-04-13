@@ -92,7 +92,17 @@ export default function ManagePage() {
       typeof window !== "undefined"
         ? `${window.location.origin}/box/${id}/submissions/${subId}`
         : "";
-    const xText = `「${trackName}」を届けてもらいました！\n#おとぽすと`;
+
+    // Xの文字数上限280字。t.co短縮後URLは23字換算なので残り257字。
+    // 末尾の「\n#おとぽすと」と改行を確保した上で返信を省略する。
+    const SUFFIX = "\n#おとぽすと";
+    const PREFIX = `「${trackName}」を届けてもらいました！\n\n`;
+    const URL_CHARS = 23; // t.co換算
+    const budget = 280 - URL_CHARS - PREFIX.length - SUFFIX.length - 1; // -1: URLとの間の改行
+    const reply = replyText.trim();
+    const truncatedReply =
+      reply.length <= budget ? reply : reply.slice(0, budget - 1) + "…";
+    const xText = `${PREFIX}${truncatedReply}${SUFFIX}`;
     setXShareUrl(
       `https://twitter.com/intent/tweet?text=${encodeURIComponent(xText)}&url=${encodeURIComponent(detailUrl)}`
     );
