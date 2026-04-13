@@ -76,7 +76,7 @@ export default function HomePage() {
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 maxLength={100}
-                placeholder="例：ドライブでオススメの曲を教えてください"
+                placeholder="例：春に聴きたいオススメの曲を教えてください"
                 required
                 className="w-full border border-border rounded-xl px-3 py-2.5 text-sm bg-bg placeholder:text-text-muted focus:outline-none focus:border-primary transition-colors"
               />
