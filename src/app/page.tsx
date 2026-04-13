@@ -231,7 +231,7 @@ export default function HomePage() {
 
             {/* 注意書き */}
             <p className="text-[11px] text-text-muted mt-4 px-1 leading-relaxed">
-              この一覧はブラウザに保存されています。
+              この一覧はブラウザに保存されています（最大5件）。
               <br />
               一定期間で一覧から削除されるため、箱のURLはメモしておくことを推奨します。
             </p>
