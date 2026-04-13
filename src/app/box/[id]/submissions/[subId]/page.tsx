@@ -124,12 +124,14 @@ export default function SubmissionDetailPage() {
               rel="noopener noreferrer"
               className="flex items-center justify-center mt-3"
             >
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src="/apple-music-badge.svg"
-                alt="Listen on Apple Music"
-                className="h-8"
-              />
+              <div className="bg-black rounded-xl px-4 py-2">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src="/apple-music-badge.svg"
+                  alt="Listen on Apple Music"
+                  className="h-5"
+                />
+              </div>
             </a>
           </div>
         )}
