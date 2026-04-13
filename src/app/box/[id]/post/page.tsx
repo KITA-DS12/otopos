@@ -135,6 +135,18 @@ export default function PostPage() {
 
             {results.length > 0 && (
               <div className="flex flex-col gap-2 max-h-[60vh] overflow-y-auto pr-1">
+                <p className="text-xs text-text-muted text-right px-1">
+                  検索結果は{" "}
+                  <a
+                    href="https://www.apple.com/music/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="underline hover:text-text-primary"
+                  >
+                    Apple Music
+                  </a>{" "}
+                  提供
+                </p>
                 {results.map((track) => (
                   <button
                     key={track.trackId}
