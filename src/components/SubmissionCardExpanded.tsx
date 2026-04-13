@@ -5,6 +5,11 @@ import Link from "next/link";
 import AppleMusicEmbed from "@/components/AppleMusicEmbed";
 import type { StoredSubmission, ItunesTrack } from "@/types";
 
+function formatDate(iso: string) {
+  const d = new Date(iso);
+  return `${d.getMonth() + 1}月${d.getDate()}日 ${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+}
+
 type Props = {
   submission: StoredSubmission;
   track: ItunesTrack | undefined;
@@ -19,6 +24,9 @@ export default function SubmissionCardExpanded({ submission, track, boxId, owner
     <div className="bg-surface border border-border rounded-2xl overflow-hidden">
       {/* ジャケット + 曲情報 */}
       <Link href={`/box/${boxId}/submissions/${submission.id}`} className="block p-4 hover:bg-bg transition-colors">
+        <div className="flex justify-end mb-1">
+          <p className="text-[11px] text-text-muted">{formatDate(submission.createdAt)}</p>
+        </div>
         <div className="flex gap-3 items-center">
           <div className="shrink-0 w-16 h-16 rounded-xl overflow-hidden bg-border">
             {artworkUrl ? (

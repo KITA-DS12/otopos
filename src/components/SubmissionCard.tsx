@@ -4,6 +4,11 @@ import Image from "next/image";
 import Link from "next/link";
 import type { StoredSubmission, ItunesTrack } from "@/types";
 
+function formatDate(iso: string) {
+  const d = new Date(iso);
+  return `${d.getMonth() + 1}月${d.getDate()}日 ${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+}
+
 type Props = {
   submission: StoredSubmission;
   track: ItunesTrack | undefined;
@@ -19,6 +24,9 @@ export default function SubmissionCard({ submission, track, boxId, ownerName }: 
       href={`/box/${boxId}/submissions/${submission.id}`}
       className="block bg-surface border border-border rounded-2xl p-4 hover:border-primary/40 transition-colors"
     >
+      <div className="flex justify-end mb-1">
+        <p className="text-[11px] text-text-muted">{formatDate(submission.createdAt)}</p>
+      </div>
       <div className="flex gap-3">
         {/* ジャケット */}
         <div className="shrink-0 w-14 h-14 rounded-lg overflow-hidden bg-border">

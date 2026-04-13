@@ -9,6 +9,11 @@ import Header from "@/components/Header";
 import AppleMusicEmbed from "@/components/AppleMusicEmbed";
 import type { StoredSubmission, ItunesTrack } from "@/types";
 
+function formatDate(iso: string) {
+  const d = new Date(iso);
+  return `${d.getMonth() + 1}月${d.getDate()}日 ${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+}
+
 export default function SubmissionDetailPage() {
   const { id, subId } = useParams<{ id: string; subId: string }>();
 
@@ -110,7 +115,7 @@ export default function SubmissionDetailPage() {
             </div>
           )}
           <p className="text-xs text-text-muted text-center">
-            by {submission.nickname}
+            by {submission.nickname} · {formatDate(submission.createdAt)}
           </p>
         </div>
 
