@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { ChevronRight, AlertCircle, ExternalLink } from "lucide-react";
+import { ChevronRight, AlertCircle, ArrowRight } from "lucide-react";
 import Link from "next/link";
 import Header from "@/components/Header";
 
@@ -26,7 +26,7 @@ function saveBox(box: SavedBox) {
 
 function formatDate(iso: string) {
   const d = new Date(iso);
-  return `${d.getMonth() + 1}/${d.getDate()}`;
+  return `${d.getMonth() + 1}月${d.getDate()}日`;
 }
 
 export default function HomePage() {
@@ -37,6 +37,7 @@ export default function HomePage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [myBoxes, setMyBoxes] = useState<SavedBox[]>([]);
+  const [carouselIndex, setCarouselIndex] = useState(0);
 
   useEffect(() => {
     const savedName = localStorage.getItem(OWNER_NAME_KEY);
@@ -74,62 +75,26 @@ export default function HomePage() {
     <div className="min-h-screen flex flex-col">
       <Header />
 
-      <main className="flex-1 flex flex-col items-center justify-center px-4 py-12">
+      <main className="flex-1 flex flex-col items-center px-4 py-10">
 
-        {/* 最近作った箱（ある場合のみ表示） */}
-        {myBoxes.length > 0 && (
-          <div className="w-full max-w-md mb-8">
-            <div className="flex items-baseline justify-between mb-2 px-1">
-              <p className="text-sm font-semibold text-text-primary">最近作った箱</p>
-            </div>
-            <div className="flex gap-2.5 overflow-x-auto pb-1 -mx-1 px-1">
-              {myBoxes.map((box) => (
-                <Link
-                  key={box.id}
-                  href={`/box/${box.id}`}
-                  className="shrink-0 w-40 bg-surface border border-border rounded-2xl p-3.5 hover:border-primary/40 transition-colors flex flex-col justify-between gap-2"
-                >
-                  <p className="text-sm font-medium text-text-primary line-clamp-2 leading-snug">
-                    {box.title}
-                  </p>
-                  <div className="flex items-center justify-between">
-                    <p className="text-xs text-text-muted">{formatDate(box.createdAt)}</p>
-                    <ExternalLink size={11} className="text-text-muted" />
-                  </div>
-                </Link>
-              ))}
-            </div>
-            <p className="text-[11px] text-text-muted mt-2 px-1 leading-relaxed">
-              この一覧はこの端末のブラウザに保存されています。一定期間後に削除される場合があるため、箱のURLはメモしておくことをおすすめします。
-            </p>
-          </div>
-        )}
-
-        <div className="text-center mb-10">
-          <Image
-            src="/logo.png"
-            alt=""
-            width={72}
-            height={72}
-            className="mx-auto mb-4"
-          />
-          <h1 className="text-2xl font-bold text-text-primary mb-2">
+        {/* ヒーロー */}
+        <div className="text-center mb-8">
+          <Image src="/logo.png" alt="" width={56} height={56} className="mx-auto mb-3" />
+          <h1 className="text-2xl font-bold text-text-primary mb-1.5">
             好きな曲を、届けてもらおう。
           </h1>
           <p className="text-text-secondary text-sm leading-relaxed">
-            箱を作ってSNSでシェアすると、
-            <br />
-            おすすめの曲を投稿してもらえます。
+            箱を作ってSNSでシェアすると、おすすめの曲を投稿してもらえます。
           </p>
         </div>
 
-        <div className="w-full max-w-md bg-surface border border-border rounded-2xl p-6">
+        {/* フォーム */}
+        <div className="w-full max-w-md bg-surface border border-border rounded-2xl p-6 mb-6">
           <h2 className="font-semibold text-text-primary mb-4">箱をつくる</h2>
           <form onSubmit={handleSubmit} className="flex flex-col gap-4">
             <div>
               <label className="block text-sm text-text-secondary mb-1">
-                あなたの名前
-                <span className="text-primary ml-1">*</span>
+                あなたの名前<span className="text-primary ml-1">*</span>
               </label>
               <input
                 type="text"
@@ -145,8 +110,7 @@ export default function HomePage() {
 
             <div>
               <label className="block text-sm text-text-secondary mb-1">
-                お題
-                <span className="text-primary ml-1">*</span>
+                お題<span className="text-primary ml-1">*</span>
               </label>
               <input
                 type="text"
@@ -162,8 +126,7 @@ export default function HomePage() {
 
             <div>
               <label className="block text-sm text-text-secondary mb-1">
-                合言葉
-                <span className="text-primary ml-1">*</span>
+                合言葉<span className="text-primary ml-1">*</span>
               </label>
               <input
                 type="text"
@@ -201,6 +164,59 @@ export default function HomePage() {
             </button>
           </form>
         </div>
+
+        {/* 最近作った箱（カルーセル） */}
+        {myBoxes.length > 0 && (
+          <div className="w-full max-w-md">
+            <p className="text-xs font-medium text-text-secondary mb-3 px-1">最近作った箱</p>
+
+            {/* カード */}
+            <div className="overflow-hidden rounded-2xl">
+              <div
+                className="flex transition-transform duration-300 ease-in-out"
+                style={{ transform: `translateX(-${carouselIndex * 100}%)` }}
+              >
+                {myBoxes.map((box) => (
+                  <Link
+                    key={box.id}
+                    href={`/box/${box.id}`}
+                    className="w-full shrink-0 bg-surface border border-border rounded-2xl p-5 flex items-center justify-between gap-4 hover:border-primary/40 transition-colors"
+                  >
+                    <div className="min-w-0">
+                      <p className="font-semibold text-text-primary truncate mb-1">{box.title}</p>
+                      <p className="text-xs text-text-muted">
+                        {box.ownerName} · {formatDate(box.createdAt)}
+                      </p>
+                    </div>
+                    <ArrowRight size={16} className="shrink-0 text-text-muted" />
+                  </Link>
+                ))}
+              </div>
+            </div>
+
+            {/* ドットインジケーター */}
+            {myBoxes.length > 1 && (
+              <div className="flex justify-center gap-1.5 mt-3">
+                {myBoxes.map((_, i) => (
+                  <button
+                    key={i}
+                    onClick={() => setCarouselIndex(i)}
+                    className={`rounded-full transition-all duration-200 ${
+                      i === carouselIndex
+                        ? "w-4 h-1.5 bg-primary"
+                        : "w-1.5 h-1.5 bg-border hover:bg-text-muted"
+                    }`}
+                  />
+                ))}
+              </div>
+            )}
+
+            {/* 注意書き */}
+            <p className="text-[11px] text-text-muted mt-3 px-1 leading-relaxed">
+              この一覧はこの端末のブラウザに保存されています。一定期間後に削除される場合があるため、箱のURLはメモしておくことをおすすめします。
+            </p>
+          </div>
+        )}
       </main>
     </div>
   );
