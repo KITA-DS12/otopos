@@ -4,7 +4,7 @@ import { useState, useEffect } from "react";
 import { useParams } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowLeft, Trash2, AlertCircle, Lock } from "lucide-react";
+import { ArrowLeft, Trash2, AlertCircle, Lock, X } from "lucide-react";
 import Header from "@/components/Header";
 import { usePassphrase } from "@/hooks/usePassphrase";
 import { useItunesLookup } from "@/hooks/useItunesLookup";
@@ -24,6 +24,10 @@ export default function ManagePage() {
   // 返信フォームを開いているカードのID
   const [replyOpen, setReplyOpen] = useState<string | null>(null);
   const [replyText, setReplyText] = useState("");
+  // 返信送信後のXシェアプロンプト
+  const [xShareUrl, setXShareUrl] = useState<string | null>(null);
+  // 削除確認モーダル
+  const [deleteTarget, setDeleteTarget] = useState<string | null>(null);
 
   useEffect(() => {
     if (passphrase) tryAuth(passphrase);
@@ -59,13 +63,14 @@ export default function ManagePage() {
     setSubmissions(subRes.submissions ?? []);
   }
 
-  async function deleteSubmission(subId: string) {
-    if (!confirm("この投稿を削除しますか？")) return;
-    await fetch(`/api/v1/boxes/${id}/submissions/${subId}`, {
+  async function confirmDelete() {
+    if (!deleteTarget) return;
+    await fetch(`/api/v1/boxes/${id}/submissions/${deleteTarget}`, {
       method: "DELETE",
       headers: { "x-passphrase": passphrase },
     });
-    setSubmissions((prev) => prev.filter((s) => s.id !== subId));
+    setSubmissions((prev) => prev.filter((s) => s.id !== deleteTarget));
+    setDeleteTarget(null);
   }
 
   async function submitReply(subId: string, trackName: string) {
@@ -88,10 +93,9 @@ export default function ManagePage() {
         ? `${window.location.origin}/box/${id}/submissions/${subId}`
         : "";
     const xText = `「${trackName}」を届けてもらいました！\n#おとぽすと`;
-    const xUrl = `https://twitter.com/intent/tweet?text=${encodeURIComponent(xText)}&url=${encodeURIComponent(detailUrl)}`;
-    if (confirm("X でポストしますか？")) {
-      window.open(xUrl, "_blank", "noopener");
-    }
+    setXShareUrl(
+      `https://twitter.com/intent/tweet?text=${encodeURIComponent(xText)}&url=${encodeURIComponent(detailUrl)}`
+    );
 
     setReplyOpen(null);
     setReplyText("");
@@ -218,7 +222,7 @@ export default function ManagePage() {
                       <p className="text-xs text-text-muted mt-1">{sub.nickname}</p>
                     </div>
                     <button
-                      onClick={() => deleteSubmission(sub.id)}
+                      onClick={() => setDeleteTarget(sub.id)}
                       className="shrink-0 p-1.5 rounded-xl hover:bg-bg transition-colors text-text-muted hover:text-red-500"
                       title="削除"
                     >
@@ -258,7 +262,7 @@ export default function ManagePage() {
                         onChange={(e) => setReplyText(e.target.value)}
                         maxLength={300}
                         rows={2}
-                        placeholder="感想を書いてXでシェアできます..."
+                        placeholder="感想を書こう..."
                         autoFocus
                         className="w-full border border-border rounded-xl px-3 py-2 text-sm bg-bg placeholder:text-text-muted focus:outline-none focus:border-primary transition-colors resize-none"
                       />
@@ -277,7 +281,7 @@ export default function ManagePage() {
                           disabled={!replyText.trim()}
                           className="text-xs bg-primary hover:bg-primary-hover disabled:opacity-50 text-white font-semibold px-4 py-1.5 rounded-xl transition-colors"
                         >
-                          送信してXでポスト
+                          返信する
                         </button>
                       </div>
                     </div>
@@ -288,6 +292,73 @@ export default function ManagePage() {
           </div>
         )}
       </main>
+
+      {/* 削除確認モーダル */}
+      {deleteTarget && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center px-4">
+          <div
+            className="absolute inset-0 bg-black/40"
+            onClick={() => setDeleteTarget(null)}
+          />
+          <div className="relative bg-surface rounded-2xl p-6 w-full max-w-xs shadow-2xl">
+            <h2 className="font-bold text-text-primary mb-1">投稿を削除しますか？</h2>
+            <p className="text-sm text-text-secondary mb-5">この操作は取り消せません。</p>
+            <div className="flex gap-2">
+              <button
+                onClick={() => setDeleteTarget(null)}
+                className="flex-1 border border-border rounded-xl py-2.5 text-sm font-medium text-text-secondary hover:bg-bg transition-colors"
+              >
+                キャンセル
+              </button>
+              <button
+                onClick={confirmDelete}
+                className="flex-1 bg-red-500 hover:bg-red-600 text-white rounded-xl py-2.5 text-sm font-semibold transition-colors"
+              >
+                削除する
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* 返信後のXシェアプロンプト */}
+      {xShareUrl && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center px-4">
+          <div
+            className="absolute inset-0 bg-black/40"
+            onClick={() => setXShareUrl(null)}
+          />
+          <div className="relative bg-surface rounded-2xl p-6 w-full max-w-xs shadow-2xl">
+            <button
+              onClick={() => setXShareUrl(null)}
+              className="absolute top-4 right-4 p-1 rounded-lg text-text-muted hover:text-text-primary hover:bg-bg transition-colors"
+            >
+              <X size={16} />
+            </button>
+            <h2 className="font-bold text-text-primary mb-1">返信しました！</h2>
+            <p className="text-sm text-text-secondary mb-5">
+              返信内容をXでシェアできます。
+            </p>
+            <div className="flex flex-col gap-2">
+              <a
+                href={xShareUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => setXShareUrl(null)}
+                className="block text-center bg-[#000] hover:bg-[#111] text-white rounded-xl py-2.5 text-sm font-semibold transition-colors"
+              >
+                Xでシェアする
+              </a>
+              <button
+                onClick={() => setXShareUrl(null)}
+                className="text-sm text-text-muted hover:text-text-primary py-1.5 transition-colors"
+              >
+                スキップ
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
