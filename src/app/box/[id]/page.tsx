@@ -27,7 +27,7 @@ export default function BoxPage() {
   const [submissions, setSubmissions] = useState<StoredSubmission[]>([]);
   const [loading, setLoading] = useState(true);
   const [copied, setCopied] = useState(false);
-  const [viewMode, setViewMode] = useState<"list" | "card">("list");
+  const [viewMode, setViewMode] = useState<"list" | "card">("card");
 
   useEffect(() => {
     const saved = localStorage.getItem(VIEW_KEY);
