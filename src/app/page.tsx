@@ -4,6 +4,7 @@ import Image from "next/image";
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { ChevronRight, AlertCircle } from "lucide-react";
+import Header from "@/components/Header";
 
 const OWNER_NAME_KEY = "otopost_owner_name";
 
@@ -46,12 +47,7 @@ export default function HomePage() {
 
   return (
     <div className="min-h-screen flex flex-col">
-      <header className="bg-surface border-b border-border/50">
-        <div className="max-w-2xl mx-auto px-4 h-14 flex items-center gap-2.5">
-          <Image src="/logo.png" alt="おとぽすと" width={28} height={28} />
-          <span className="text-[17px] font-semibold text-primary tracking-[0.08em]">おとぽすと</span>
-        </div>
-      </header>
+      <Header />
 
       <main className="flex-1 flex flex-col items-center justify-center px-4 py-12">
         <div className="text-center mb-10">
