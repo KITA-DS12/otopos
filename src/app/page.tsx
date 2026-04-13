@@ -69,14 +69,15 @@ export default function HomePage() {
             <div>
               <label className="block text-sm text-text-secondary mb-1">
                 お題
-                <span className="text-text-muted ml-1">（任意）</span>
+                <span className="text-primary ml-1">*</span>
               </label>
               <input
                 type="text"
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 maxLength={100}
-                placeholder="あなたのおすすめ曲を教えてください"
+                placeholder="例：泣きたい夜に聴く曲、ドライブで流したい曲..."
+                required
                 className="w-full border border-border rounded-xl px-3 py-2.5 text-sm bg-bg placeholder:text-text-muted focus:outline-none focus:border-primary transition-colors"
               />
             </div>
@@ -92,19 +93,14 @@ export default function HomePage() {
                 onChange={(e) => setPassphrase(e.target.value)}
                 minLength={8}
                 maxLength={100}
-                placeholder="管理画面に入るための合言葉"
+                placeholder="返信・削除に使う合言葉"
                 autoComplete="new-password"
                 required
                 className="w-full border border-border rounded-xl px-3 py-2.5 text-sm bg-bg placeholder:text-text-muted focus:outline-none focus:border-primary transition-colors"
               />
-              <div className="mt-1.5 space-y-1">
-                <p className="text-xs text-text-muted">
-                  8文字以上。忘れると管理できなくなります。必ずメモしてください。
-                </p>
-                <p className="text-xs text-text-muted">
-                  普段使いのパスワードは使い回さないでください。
-                </p>
-              </div>
+              <p className="text-xs text-text-muted mt-1.5">
+                8文字以上。忘れると取り戻せません。メモして、普段使いのパスワードは使わないでください。
+              </p>
             </div>
 
             {error && (
@@ -116,7 +112,7 @@ export default function HomePage() {
 
             <button
               type="submit"
-              disabled={loading || passphrase.length < 8}
+              disabled={loading || !title.trim() || passphrase.length < 8}
               className="flex items-center justify-center gap-1 bg-primary hover:bg-primary-hover disabled:opacity-50 text-white font-semibold rounded-xl py-2.5 text-sm transition-colors"
             >
               {loading ? "作成中..." : "箱をつくる"}
