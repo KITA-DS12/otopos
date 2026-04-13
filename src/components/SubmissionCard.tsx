@@ -2,7 +2,6 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { MessageCircle } from "lucide-react";
 import type { StoredSubmission, ItunesTrack } from "@/types";
 
 type Props = {
@@ -50,17 +49,19 @@ export default function SubmissionCard({ submission, track, boxId }: Props) {
             </p>
           )}
 
-          <div className="flex items-center justify-between mt-2">
-            <span className="text-xs text-text-muted">{submission.nickname}</span>
-            {submission.reply && (
-              <span className="flex items-center gap-1 text-xs text-primary font-medium">
-                <MessageCircle size={12} />
-                返信あり
-              </span>
-            )}
-          </div>
+          <p className="text-xs text-text-muted mt-2">{submission.nickname}</p>
         </div>
       </div>
+
+      {/* 返信 */}
+      {submission.reply && (
+        <div className="mt-3 pl-3 border-l-2 border-primary/30">
+          <p className="text-xs text-primary font-medium mb-0.5">返信</p>
+          <p className="text-sm text-text-primary leading-relaxed line-clamp-3">
+            {submission.reply.comment}
+          </p>
+        </div>
+      )}
     </Link>
   );
 }

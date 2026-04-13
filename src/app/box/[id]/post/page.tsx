@@ -72,7 +72,12 @@ export default function PostPage() {
       });
       const json = await res.json();
       if (!res.ok) throw new Error(json.error ?? "エラーが発生しました");
-      router.push(`/box/${id}?posted=1`);
+      const params = new URLSearchParams({
+        track: selected.trackName,
+        artist: selected.artistName,
+        artwork: selected.artworkUrl100,
+      });
+      router.push(`/box/${id}/post/done?${params.toString()}`);
     } catch (e) {
       setError(e instanceof Error ? e.message : "エラーが発生しました");
     } finally {

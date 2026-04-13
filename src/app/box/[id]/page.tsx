@@ -4,12 +4,15 @@ import { useEffect, useState } from "react";
 import { useParams, useSearchParams } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
-import { Music, Copy, Check, ChevronRight } from "lucide-react";
+import { Music, Copy, Check, ChevronRight, List, LayoutList } from "lucide-react";
 import Header from "@/components/Header";
 import SubmissionCard from "@/components/SubmissionCard";
+import SubmissionCardExpanded from "@/components/SubmissionCardExpanded";
 import { useItunesLookup } from "@/hooks/useItunesLookup";
 import type { Box, StoredSubmission } from "@/types";
 import { DEFAULT_BOX_TITLE } from "@/lib/constants";
+
+const VIEW_KEY = "otopost_view";
 
 function buildXShareUrl(text: string, url: string) {
   return `https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}&url=${encodeURIComponent(url)}`;
@@ -24,6 +27,12 @@ export default function BoxPage() {
   const [submissions, setSubmissions] = useState<StoredSubmission[]>([]);
   const [loading, setLoading] = useState(true);
   const [copied, setCopied] = useState(false);
+  const [viewMode, setViewMode] = useState<"list" | "card">("list");
+
+  useEffect(() => {
+    const saved = localStorage.getItem(VIEW_KEY);
+    if (saved === "card" || saved === "list") setViewMode(saved);
+  }, []);
 
   useEffect(() => {
     Promise.all([
@@ -48,6 +57,11 @@ export default function BoxPage() {
     await navigator.clipboard.writeText(pageUrl);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
+  }
+
+  function toggleView(mode: "list" | "card") {
+    setViewMode(mode);
+    localStorage.setItem(VIEW_KEY, mode);
   }
 
   if (loading) {
@@ -76,6 +90,7 @@ export default function BoxPage() {
     ? `${box.title}\n#おとぽすと`
     : `おすすめの曲を教えてください！\n#おとぽすと`;
   const xShareUrl = buildXShareUrl(xShareText, pageUrl);
+  const unrepliedCount = submissions.filter((s) => !s.reply).length;
 
   return (
     <div className="min-h-screen flex flex-col">
@@ -136,35 +151,88 @@ export default function BoxPage() {
           <span className="text-border">·</span>
           <Link
             href={`/box/${id}/manage`}
-            className="text-sm text-text-secondary hover:text-text-primary transition-colors"
+            className="flex items-center gap-1 text-sm text-text-secondary hover:text-text-primary transition-colors"
           >
             返信・削除する
+            {unrepliedCount > 0 && (
+              <span className="inline-flex items-center justify-center w-4 h-4 rounded-full bg-primary text-white text-[10px] font-bold leading-none">
+                {unrepliedCount}
+              </span>
+            )}
           </Link>
         </div>
 
         {/* 投稿一覧 */}
         {submissions.length === 0 ? (
-          <div className="text-center py-16 text-text-muted text-sm">
-            まだ投稿がありません
+          <div className="flex flex-col items-center text-center py-16 gap-3">
+            <Image src="/logo.png" alt="" width={48} height={48} className="opacity-30" />
+            <p className="text-sm text-text-muted">まだ届いていません</p>
+            <p className="text-xs text-text-muted">SNSでシェアして曲を集めよう</p>
+            <a
+              href={xShareUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-1 text-sm text-primary font-medium hover:underline"
+            >
+              Xでポストする →
+            </a>
           </div>
         ) : (
           <div className="flex flex-col gap-3">
-            <p className="text-xs text-text-muted font-medium px-1">
-              届いた曲 {submissions.length}件
-            </p>
+            {/* 件数 + 表示切り替え */}
+            <div className="flex items-center justify-between px-1">
+              <p className="text-xs text-text-muted font-medium">
+                届いた曲 {submissions.length}件
+              </p>
+              <div className="flex items-center gap-1 bg-bg border border-border rounded-lg p-0.5">
+                <button
+                  onClick={() => toggleView("list")}
+                  className={`p-1.5 rounded-md transition-colors ${
+                    viewMode === "list"
+                      ? "bg-surface shadow-sm text-text-primary"
+                      : "text-text-muted hover:text-text-secondary"
+                  }`}
+                  title="リスト表示"
+                >
+                  <List size={14} />
+                </button>
+                <button
+                  onClick={() => toggleView("card")}
+                  className={`p-1.5 rounded-md transition-colors ${
+                    viewMode === "card"
+                      ? "bg-surface shadow-sm text-text-primary"
+                      : "text-text-muted hover:text-text-secondary"
+                  }`}
+                  title="カード表示"
+                >
+                  <LayoutList size={14} />
+                </button>
+              </div>
+            </div>
+
             {tracksLoading && (
               <p className="text-xs text-text-muted text-center py-2">
                 楽曲情報を読み込み中...
               </p>
             )}
-            {submissions.map((sub) => (
-              <SubmissionCard
-                key={sub.id}
-                submission={sub}
-                track={trackMap[sub.trackId]}
-                boxId={id}
-              />
-            ))}
+
+            {viewMode === "list"
+              ? submissions.map((sub) => (
+                  <SubmissionCard
+                    key={sub.id}
+                    submission={sub}
+                    track={trackMap[sub.trackId]}
+                    boxId={id}
+                  />
+                ))
+              : submissions.map((sub) => (
+                  <SubmissionCardExpanded
+                    key={sub.id}
+                    submission={sub}
+                    track={trackMap[sub.trackId]}
+                    boxId={id}
+                  />
+                ))}
           </div>
         )}
       </main>
