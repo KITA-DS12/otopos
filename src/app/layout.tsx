@@ -18,7 +18,8 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="ja" className="h-full">
-      <body className="min-h-full flex flex-col bg-bg text-text-primary">
+      {/* suppressHydrationWarning: パスワードマネージャー等のブラウザ拡張によるDOM注入を無視する */}
+      <body suppressHydrationWarning className="min-h-full flex flex-col bg-bg text-text-primary">
         {children}
       </body>
     </html>
