@@ -27,6 +27,7 @@ export default function PostPage() {
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<ItunesTrack[]>([]);
   const [searching, setSearching] = useState(false);
+  const [searchError, setSearchError] = useState(false);
   const searchInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -42,6 +43,7 @@ export default function PostPage() {
     } else {
       setQuery("");
       setResults([]);
+      setSearchError(false);
     }
   }, [overlayOpen]);
 
@@ -50,6 +52,7 @@ export default function PostPage() {
     if (!query.trim()) return;
     setSearching(true);
     setResults([]);
+    setSearchError(false);
     try {
       const params = new URLSearchParams({
         term: query.trim(),
@@ -60,8 +63,11 @@ export default function PostPage() {
         limit: "50",
       });
       const res = await fetch(`https://itunes.apple.com/search?${params.toString()}`);
+      if (!res.ok) throw new Error();
       const json = await res.json();
       setResults(json.results ?? []);
+    } catch {
+      setSearchError(true);
     } finally {
       setSearching(false);
     }
@@ -268,10 +274,13 @@ export default function PostPage() {
               {searching && (
                 <p className="text-sm text-text-muted text-center py-10">検索中...</p>
               )}
-              {!searching && results.length === 0 && query && (
+              {!searching && searchError && (
+                <p className="text-sm text-text-muted text-center py-10">検索できませんでした。時間をおいて再試行してください。</p>
+              )}
+              {!searching && !searchError && results.length === 0 && query && (
                 <p className="text-sm text-text-muted text-center py-10">見つかりませんでした</p>
               )}
-              {!searching && results.length === 0 && !query && (
+              {!searching && !searchError && results.length === 0 && !query && (
                 <p className="text-sm text-text-muted text-center py-10">曲名やアーティスト名を入力してください</p>
               )}
               {results.length > 0 && (

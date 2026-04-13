@@ -18,7 +18,10 @@ export function useItunesLookup(trackIds: string[]) {
     fetch(
       `https://itunes.apple.com/lookup?id=${unique.join(",")}&entity=song&country=JP&lang=ja_jp`
     )
-      .then((r) => r.json())
+      .then((r) => {
+        if (!r.ok) throw new Error();
+        return r.json();
+      })
       .then((json) => {
         const map: LookupMap = {};
         for (const item of json.results ?? []) {
@@ -27,6 +30,9 @@ export function useItunesLookup(trackIds: string[]) {
           }
         }
         setData(map);
+      })
+      .catch(() => {
+        // 失敗時はアートワークなしで表示を続ける（ローディングは解除）
       })
       .finally(() => setLoading(false));
   // eslint-disable-next-line react-hooks/exhaustive-deps
