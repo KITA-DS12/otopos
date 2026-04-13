@@ -24,10 +24,13 @@ export default function ManagePage() {
   // 返信フォームを開いているカードのID
   const [replyOpen, setReplyOpen] = useState<string | null>(null);
   const [replyText, setReplyText] = useState("");
+  const [replyError, setReplyError] = useState("");
+  const [replySubmitting, setReplySubmitting] = useState(false);
   // 返信送信後のXシェアプロンプト
   const [xShareUrl, setXShareUrl] = useState<string | null>(null);
   // 削除確認モーダル
   const [deleteTarget, setDeleteTarget] = useState<string | null>(null);
+  const [deleteError, setDeleteError] = useState("");
 
   useEffect(() => {
     if (passphrase) tryAuth(passphrase);
@@ -65,28 +68,44 @@ export default function ManagePage() {
 
   async function confirmDelete() {
     if (!deleteTarget) return;
-    await fetch(`/api/v1/boxes/${id}/submissions/${deleteTarget}`, {
-      method: "DELETE",
-      headers: { "x-passphrase": passphrase },
-    });
-    setSubmissions((prev) => prev.filter((s) => s.id !== deleteTarget));
-    setDeleteTarget(null);
+    setDeleteError("");
+    try {
+      const res = await fetch(`/api/v1/boxes/${id}/submissions/${deleteTarget}`, {
+        method: "DELETE",
+        headers: { "x-passphrase": passphrase },
+      });
+      if (!res.ok) throw new Error();
+      setSubmissions((prev) => prev.filter((s) => s.id !== deleteTarget));
+      setDeleteTarget(null);
+    } catch {
+      setDeleteError("削除できませんでした。再度お試しください。");
+    }
   }
 
   async function submitReply(subId: string, trackName: string) {
     if (!replyText.trim()) return;
-    const res = await fetch(`/api/v1/boxes/${id}/submissions/${subId}/reply`, {
-      method: "PUT",
-      headers: {
-        "Content-Type": "application/json",
-        "x-passphrase": passphrase,
-      },
-      body: JSON.stringify({ comment: replyText.trim() }),
-    });
-    const json = await res.json();
-    setSubmissions((prev) =>
-      prev.map((s) => (s.id === subId ? { ...s, reply: json.reply } : s))
-    );
+    setReplySubmitting(true);
+    setReplyError("");
+    try {
+      const res = await fetch(`/api/v1/boxes/${id}/submissions/${subId}/reply`, {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+          "x-passphrase": passphrase,
+        },
+        body: JSON.stringify({ comment: replyText.trim() }),
+      });
+      if (!res.ok) throw new Error();
+      const json = await res.json();
+      setSubmissions((prev) =>
+        prev.map((s) => (s.id === subId ? { ...s, reply: json.reply } : s))
+      );
+    } catch {
+      setReplyError("送信できませんでした。再度お試しください。");
+      setReplySubmitting(false);
+      return;
+    }
+    setReplySubmitting(false);
 
     const detailUrl =
       typeof window !== "undefined"
@@ -278,11 +297,15 @@ export default function ManagePage() {
                         className="w-full border border-border rounded-xl px-3 py-2 text-sm bg-bg placeholder:text-text-muted focus:outline-none focus:border-primary transition-colors resize-none"
                       />
                       <p className="text-xs text-text-muted text-right -mt-1">{replyText.length}/300</p>
+                      {replyError && (
+                        <p className="text-xs text-red-500">{replyError}</p>
+                      )}
                       <div className="flex gap-2 justify-end">
                         <button
                           onClick={() => {
                             setReplyOpen(null);
                             setReplyText("");
+                            setReplyError("");
                           }}
                           className="text-xs text-text-muted hover:text-text-primary px-3 py-1.5 rounded-xl transition-colors"
                         >
@@ -290,10 +313,10 @@ export default function ManagePage() {
                         </button>
                         <button
                           onClick={() => submitReply(sub.id, sub.trackName)}
-                          disabled={!replyText.trim()}
+                          disabled={!replyText.trim() || replySubmitting}
                           className="text-xs bg-primary hover:bg-primary-hover disabled:opacity-50 text-white font-semibold px-4 py-1.5 rounded-xl transition-colors"
                         >
-                          返信する
+                          {replySubmitting ? "送信中..." : "返信する"}
                         </button>
                       </div>
                     </div>
@@ -315,9 +338,12 @@ export default function ManagePage() {
           <div className="relative bg-surface rounded-2xl p-6 w-full max-w-xs shadow-2xl">
             <h2 className="font-bold text-text-primary mb-1">投稿を削除しますか？</h2>
             <p className="text-sm text-text-secondary mb-5">この操作は取り消せません。</p>
+            {deleteError && (
+              <p className="text-xs text-red-500 mb-3">{deleteError}</p>
+            )}
             <div className="flex gap-2">
               <button
-                onClick={() => setDeleteTarget(null)}
+                onClick={() => { setDeleteTarget(null); setDeleteError(""); }}
                 className="flex-1 border border-border rounded-xl py-2.5 text-sm font-medium text-text-secondary hover:bg-bg transition-colors"
               >
                 キャンセル
