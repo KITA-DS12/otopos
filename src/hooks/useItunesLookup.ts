@@ -16,7 +16,7 @@ export function useItunesLookup(trackIds: string[]) {
 
     setLoading(true);
     fetch(
-      `https://itunes.apple.com/lookup?id=${unique.join(",")}&entity=song`
+      `https://itunes.apple.com/lookup?id=${unique.join(",")}&entity=song&country=JP&lang=ja_jp`
     )
       .then((r) => r.json())
       .then((json) => {
