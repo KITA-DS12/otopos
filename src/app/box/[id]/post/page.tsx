@@ -199,6 +199,7 @@ export default function PostPage() {
               placeholder="匿名"
               className="w-full border border-border rounded-xl px-3 py-2.5 text-sm bg-surface placeholder:text-text-muted focus:outline-none focus:border-primary transition-colors"
             />
+            <p className="text-xs text-text-muted text-right mt-0.5">{nickname.length}/50</p>
           </div>
 
           {error && (

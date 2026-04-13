@@ -150,6 +150,7 @@ export default function ManagePage() {
                   value={input}
                   onChange={(e) => setInput(e.target.value)}
                   placeholder="合言葉を入力"
+                  maxLength={100}
                   autoComplete="current-password"
                   className="w-full border border-border rounded-xl px-3 py-2.5 text-sm bg-bg placeholder:text-text-muted focus:outline-none focus:border-primary transition-colors"
                 />
@@ -276,6 +277,7 @@ export default function ManagePage() {
                         autoFocus
                         className="w-full border border-border rounded-xl px-3 py-2 text-sm bg-bg placeholder:text-text-muted focus:outline-none focus:border-primary transition-colors resize-none"
                       />
+                      <p className="text-xs text-text-muted text-right -mt-1">{replyText.length}/300</p>
                       <div className="flex gap-2 justify-end">
                         <button
                           onClick={() => {

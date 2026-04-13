@@ -109,6 +109,7 @@ export default function HomePage() {
                 suppressHydrationWarning
                 className="w-full border border-border rounded-xl px-3 py-2.5 text-sm bg-bg placeholder:text-text-muted focus:outline-none focus:border-primary transition-colors"
               />
+              <p className="text-xs text-text-muted text-right mt-0.5">{ownerName.length}/50</p>
             </div>
 
             <div>
@@ -125,6 +126,7 @@ export default function HomePage() {
                 suppressHydrationWarning
                 className="w-full border border-border rounded-xl px-3 py-2.5 text-sm bg-bg placeholder:text-text-muted focus:outline-none focus:border-primary transition-colors"
               />
+              <p className="text-xs text-text-muted text-right mt-0.5">{title.length}/100</p>
             </div>
 
             <div>
@@ -143,11 +145,14 @@ export default function HomePage() {
                 required
                 className="w-full border border-border rounded-xl px-3 py-2.5 text-sm bg-bg placeholder:text-text-muted focus:outline-none focus:border-primary transition-colors"
               />
-              <p className="text-xs text-text-muted mt-1.5">
-                8文字以上。忘れるとオーナーとしてアクセスできなくなります。
-                <br />
-                他サービスのパスワードは使わないでください。
-              </p>
+              <div className="flex items-start justify-between mt-1.5 gap-2">
+                <p className="text-xs text-text-muted">
+                  8文字以上。忘れるとオーナーとしてアクセスできなくなります。
+                  <br />
+                  他サービスのパスワードは使わないでください。
+                </p>
+                <p className="text-xs text-text-muted shrink-0">{passphrase.length}/100</p>
+              </div>
             </div>
 
             {error && (
