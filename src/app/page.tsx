@@ -85,7 +85,7 @@ export default function HomePage() {
                 value={ownerName}
                 onChange={(e) => setOwnerName(e.target.value)}
                 maxLength={50}
-                placeholder="投稿者に表示されます"
+                placeholder="例：たろう"
                 required
                 className="w-full border border-border rounded-xl px-3 py-2.5 text-sm bg-bg placeholder:text-text-muted focus:outline-none focus:border-primary transition-colors"
               />
