@@ -87,12 +87,27 @@ Firebase Console に表示された値をそのまま入力する。
 DNS 伝播（数分〜数時間）後、Firebase が自動で SSL 証明書を発行する。  
 Firebase Console のホスティング画面でステータスが「接続済み」になれば完了。
 
-## 開発環境のセットアップ
+## ローカル開発
 
 ```bash
 pnpm install
 pnpm dev
 ```
+
+ブラウザで http://localhost:3000 を開く。
+
+> ローカルでは本番の Firestore に接続される。
+> エミュレーターを使う場合は `firebase emulators:start` を別ターミナルで起動し、
+> `src/lib/firebase.ts` でエミュレーター接続設定を追加する（任意）。
+
+### 動作確認の手順
+
+1. http://localhost:3000 でお題と合言葉を入力して「箱をつくる」
+2. 発行された `/box/[id]` のURLをコピー
+3. 「曲を届ける」から楽曲を検索して投稿
+4. 箱ページで投稿が表示されることを確認（ジャケット画像・コメント）
+5. 投稿カードをクリックして詳細ページと Apple Music embed を確認
+6. `/box/[id]/manage` にアクセスして合言葉でログイン → 削除・返信を確認
 
 ## デプロイ
 
