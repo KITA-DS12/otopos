@@ -14,7 +14,7 @@ export async function GET(req: NextRequest) {
     entity: "song",
     country: "JP",
     lang: "ja_jp",
-    limit: "20",
+    limit: "50",
   });
 
   const res = await fetch(`${ITUNES_API_BASE}?${params.toString()}`, {

@@ -14,7 +14,7 @@ export default function HomePage() {
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    if (!passphrase.trim()) return;
+    if (passphrase.length < 8) return;
 
     setLoading(true);
     setError("");
@@ -54,12 +54,12 @@ export default function HomePage() {
             className="mx-auto mb-4"
           />
           <h1 className="text-2xl font-bold text-text-primary mb-2">
-            音楽を、誰かへ届ける箱。
+            好きな曲を、届けてもらおう。
           </h1>
           <p className="text-text-secondary text-sm leading-relaxed">
-            箱を作ってURLをシェアすると、
+            箱を作ってSNSでシェアすると、
             <br />
-            おすすめの曲を匿名で投稿してもらえます。
+            おすすめの曲を投稿してもらえます。
           </p>
         </div>
 
@@ -90,15 +90,21 @@ export default function HomePage() {
                 type="password"
                 value={passphrase}
                 onChange={(e) => setPassphrase(e.target.value)}
-                minLength={4}
+                minLength={8}
                 maxLength={100}
                 placeholder="管理画面に入るための合言葉"
+                autoComplete="new-password"
                 required
                 className="w-full border border-border rounded-xl px-3 py-2.5 text-sm bg-bg placeholder:text-text-muted focus:outline-none focus:border-primary transition-colors"
               />
-              <p className="text-xs text-text-muted mt-1.5">
-                4文字以上。忘れると管理できなくなります。必ずメモしてください。
-              </p>
+              <div className="mt-1.5 space-y-1">
+                <p className="text-xs text-text-muted">
+                  8文字以上。忘れると管理できなくなります。必ずメモしてください。
+                </p>
+                <p className="text-xs text-text-muted">
+                  普段使いのパスワードは使い回さないでください。
+                </p>
+              </div>
             </div>
 
             {error && (
@@ -110,7 +116,7 @@ export default function HomePage() {
 
             <button
               type="submit"
-              disabled={loading || passphrase.length < 4}
+              disabled={loading || passphrase.length < 8}
               className="flex items-center justify-center gap-1 bg-primary hover:bg-primary-hover disabled:opacity-50 text-white font-semibold rounded-xl py-2.5 text-sm transition-colors"
             >
               {loading ? "作成中..." : "箱をつくる"}

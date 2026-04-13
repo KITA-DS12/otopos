@@ -4,12 +4,16 @@ import { useEffect, useState } from "react";
 import { useParams, useSearchParams } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
-import { Music, Settings, Copy, Check } from "lucide-react";
+import { Music, Copy, Check, Share2 } from "lucide-react";
 import Header from "@/components/Header";
 import SubmissionCard from "@/components/SubmissionCard";
 import { useItunesLookup } from "@/hooks/useItunesLookup";
 import type { Box, StoredSubmission } from "@/types";
 import { DEFAULT_BOX_TITLE } from "@/lib/constants";
+
+function buildXShareUrl(text: string, url: string) {
+  return `https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}&url=${encodeURIComponent(url)}`;
+}
 
 export default function BoxPage() {
   const { id } = useParams<{ id: string }>();
@@ -35,7 +39,21 @@ export default function BoxPage() {
   const trackIds = submissions.map((s) => s.trackId);
   const { data: trackMap, loading: tracksLoading } = useItunesLookup(trackIds);
 
-  const pageUrl = typeof window !== "undefined" ? window.location.href.split("?")[0] : "";
+  const pageUrl =
+    typeof window !== "undefined"
+      ? window.location.href.split("?")[0]
+      : "";
+
+  async function handleShare() {
+    const title = box?.title || DEFAULT_BOX_TITLE;
+    const text = `${title}\nおすすめの曲を教えてください！`;
+
+    if (navigator.share) {
+      await navigator.share({ title, text, url: pageUrl }).catch(() => {});
+    } else {
+      window.open(buildXShareUrl(text, pageUrl), "_blank", "noopener");
+    }
+  }
 
   async function copyUrl() {
     await navigator.clipboard.writeText(pageUrl);
@@ -65,20 +83,24 @@ export default function BoxPage() {
     );
   }
 
+  const xShareUrl = buildXShareUrl(
+    `${box.title || DEFAULT_BOX_TITLE}\nおすすめの曲を教えてください！`,
+    pageUrl
+  );
+
   return (
     <div className="min-h-screen flex flex-col">
       <Header />
       <main className="flex-1 max-w-2xl mx-auto w-full px-4 py-8">
-        {/* 箱作成直後の案内 */}
         {justCreated && (
           <div className="bg-primary-light border border-primary/20 rounded-2xl p-4 mb-6 text-sm text-primary">
-            箱ができました。URLをシェアして曲を集めましょう。
+            箱ができました。SNSでシェアして曲を集めましょう。
           </div>
         )}
 
         {/* 箱ヘッダー */}
         <div className="bg-surface border border-border rounded-2xl p-5 mb-4">
-          <div className="flex items-start justify-between gap-3">
+          <div className="flex items-start justify-between gap-3 mb-4">
             <div className="flex items-center gap-3">
               <Image src="/logo.png" alt="" width={40} height={40} />
               <div>
@@ -90,26 +112,35 @@ export default function BoxPage() {
             </div>
             <Link
               href={`/box/${id}/manage`}
-              className="shrink-0 p-2 rounded-xl hover:bg-bg transition-colors text-text-muted"
-              title="管理画面"
+              className="shrink-0 text-xs text-text-secondary hover:text-text-primary border border-border rounded-xl px-3 py-1.5 transition-colors"
             >
-              <Settings size={18} />
+              管理する
             </Link>
           </div>
 
-          {/* URLコピー */}
-          <div className="flex gap-2 mt-4">
-            <input
-              readOnly
-              value={pageUrl}
-              className="flex-1 text-xs bg-bg border border-border rounded-xl px-3 py-2 text-text-secondary truncate"
-            />
+          {/* シェアボタン */}
+          <div className="flex gap-2">
+            <button
+              onClick={handleShare}
+              className="flex-1 flex items-center justify-center gap-2 bg-primary hover:bg-primary-hover text-white text-sm font-semibold rounded-xl py-2.5 transition-colors"
+            >
+              <Share2 size={15} />
+              シェアする
+            </button>
+            <a
+              href={xShareUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex items-center justify-center gap-1.5 border border-border rounded-xl px-4 py-2.5 text-sm text-text-secondary hover:text-text-primary hover:border-text-primary transition-colors font-semibold"
+            >
+              X でシェア
+            </a>
             <button
               onClick={copyUrl}
-              className="shrink-0 flex items-center gap-1.5 bg-primary hover:bg-primary-hover text-white text-xs font-semibold rounded-xl px-3 py-2 transition-colors"
+              className="shrink-0 flex items-center gap-1.5 border border-border rounded-xl px-3 py-2.5 text-sm text-text-secondary hover:text-text-primary transition-colors"
+              title="URLをコピー"
             >
-              {copied ? <Check size={13} /> : <Copy size={13} />}
-              {copied ? "コピー済み" : "コピー"}
+              {copied ? <Check size={15} className="text-primary" /> : <Copy size={15} />}
             </button>
           </div>
         </div>

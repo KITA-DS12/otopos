@@ -4,7 +4,7 @@ import { useState, useEffect } from "react";
 import { useParams } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowLeft, Trash2, MessageCircle, AlertCircle, Lock } from "lucide-react";
+import { ArrowLeft, Trash2, MessageCircle, AlertCircle, Lock, Share2 } from "lucide-react";
 import Header from "@/components/Header";
 import { usePassphrase } from "@/hooks/usePassphrase";
 import { useItunesLookup } from "@/hooks/useItunesLookup";
@@ -68,7 +68,7 @@ export default function ManagePage() {
     setSubmissions((prev) => prev.filter((s) => s.id !== subId));
   }
 
-  async function submitReply(subId: string) {
+  async function submitReply(subId: string, trackName: string) {
     if (!replyText.trim()) return;
     const res = await fetch(
       `/api/v1/boxes/${id}/submissions/${subId}/reply`,
@@ -85,6 +85,18 @@ export default function ManagePage() {
     setSubmissions((prev) =>
       prev.map((s) => (s.id === subId ? { ...s, reply: json.reply } : s))
     );
+
+    // 返信後にXシェアを促す
+    const detailUrl =
+      typeof window !== "undefined"
+        ? `${window.location.origin}/box/${id}/submissions/${subId}`
+        : "";
+    const xText = `「${trackName}」を届けてもらいました！`;
+    const xUrl = `https://twitter.com/intent/tweet?text=${encodeURIComponent(xText)}&url=${encodeURIComponent(detailUrl)}`;
+    if (confirm("Xでシェアしますか？")) {
+      window.open(xUrl, "_blank", "noopener");
+    }
+
     setReplyTarget(null);
     setReplyText("");
   }
@@ -237,11 +249,12 @@ export default function ManagePage() {
                           キャンセル
                         </button>
                         <button
-                          onClick={() => submitReply(sub.id)}
+                          onClick={() => submitReply(sub.id, sub.trackName)}
                           disabled={!replyText.trim()}
-                          className="text-xs bg-primary hover:bg-primary-hover disabled:opacity-50 text-white font-semibold px-3 py-1.5 rounded-xl transition-colors"
+                          className="flex items-center gap-1.5 text-xs bg-primary hover:bg-primary-hover disabled:opacity-50 text-white font-semibold px-3 py-1.5 rounded-xl transition-colors"
                         >
-                          送信
+                          <Share2 size={12} />
+                          送信してシェア
                         </button>
                       </div>
                     </div>

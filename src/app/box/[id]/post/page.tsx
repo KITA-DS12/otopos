@@ -129,7 +129,7 @@ export default function PostPage() {
             )}
 
             {results.length > 0 && (
-              <div className="flex flex-col gap-2">
+              <div className="flex flex-col gap-2 max-h-[60vh] overflow-y-auto pr-1">
                 {results.map((track) => (
                   <button
                     key={track.trackId}

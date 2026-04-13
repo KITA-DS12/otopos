@@ -4,7 +4,7 @@ export const createBoxSchema = z.object({
   title: z.string().max(100).optional(),
   passphrase: z
     .string()
-    .min(4, "合言葉は4文字以上で設定してください")
+    .min(8, "合言葉は8文字以上で設定してください")
     .max(100),
 });
 
