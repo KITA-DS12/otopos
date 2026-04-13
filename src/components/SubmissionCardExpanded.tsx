@@ -54,6 +54,20 @@ export default function SubmissionCardExpanded({ submission, track, boxId, owner
       {track?.trackViewUrl && (
         <div className="px-4 pb-4">
           <AppleMusicEmbed trackViewUrl={track.trackViewUrl} />
+          {/* Apple Music バッジ（利用規約必須） */}
+          <a
+            href={track.trackViewUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex items-center justify-center mt-2"
+          >
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/apple-music-badge.svg"
+              alt="Listen on Apple Music"
+              className="h-7"
+            />
+          </a>
         </div>
       )}
 

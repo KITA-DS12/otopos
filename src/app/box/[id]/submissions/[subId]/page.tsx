@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowLeft, ExternalLink } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import Header from "@/components/Header";
 import AppleMusicEmbed from "@/components/AppleMusicEmbed";
 import type { StoredSubmission, ItunesTrack } from "@/types";
@@ -124,15 +124,20 @@ export default function SubmissionDetailPage() {
         {track?.trackViewUrl && (
           <div className="mb-4">
             <AppleMusicEmbed trackViewUrl={track.trackViewUrl} />
-            {/* Apple Music へのリンク（利用規約必須） */}
+            {/* Apple Music バッジ（利用規約必須） */}
             <a
               href={track.trackViewUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex items-center justify-center gap-1.5 mt-2 text-xs text-text-secondary hover:text-text-primary transition-colors"
+              className="flex items-center justify-center mt-2"
             >
-              <ExternalLink size={12} />
-              Apple Music で聴く
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/apple-music-badge.svg"
+                alt="Listen on Apple Music"
+                height={32}
+                className="h-8"
+              />
             </a>
           </div>
         )}
