@@ -83,7 +83,7 @@ export default function SubmissionCard({ submission, track, boxId, ownerName, on
       </Link>
 
       {/* アクション行 */}
-      <div className="flex items-center justify-between px-4 pb-3 pt-0 border-t border-border/50">
+      <div className="flex items-center justify-between px-4 py-3 border-t border-border/50">
         {/* 左: オーナー操作 */}
         <div className="flex items-center gap-3">
           {hasActions && onReplyClick && (
