@@ -6,6 +6,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import Header from "@/components/Header";
+import LoadingSpinner from "@/components/LoadingSpinner";
 import AppleMusicEmbed from "@/components/AppleMusicEmbed";
 import type { StoredSubmission, ItunesTrack } from "@/types";
 
@@ -50,8 +51,8 @@ export default function SubmissionDetailClient() {
     return (
       <div className="min-h-screen flex flex-col">
         <Header />
-        <div className="flex-1 flex items-center justify-center text-text-muted text-sm">
-          読み込み中...
+        <div className="flex-1 flex items-center justify-center">
+          <LoadingSpinner />
         </div>
       </div>
     );

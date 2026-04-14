@@ -2,7 +2,10 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "おとぽすと",
+  title: {
+    default: "おとぽすと",
+    template: "%s | おとぽすと",
+  },
   description: "音楽を、誰かへ届ける箱。",
   openGraph: {
     title: "おとぽすと",

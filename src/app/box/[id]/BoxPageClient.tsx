@@ -6,6 +6,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Music, Copy, Check, ChevronRight, List, LayoutList } from "lucide-react";
 import Header from "@/components/Header";
+import LoadingSpinner from "@/components/LoadingSpinner";
 import SubmissionCard from "@/components/SubmissionCard";
 import SubmissionCardExpanded from "@/components/SubmissionCardExpanded";
 import { useItunesLookup } from "@/hooks/useItunesLookup";
@@ -90,8 +91,8 @@ export default function BoxPageClient() {
     return (
       <div className="min-h-screen flex flex-col">
         <Header />
-        <div className="flex-1 flex items-center justify-center text-text-muted text-sm">
-          読み込み中...
+        <div className="flex-1 flex items-center justify-center">
+          <LoadingSpinner />
         </div>
       </div>
     );
