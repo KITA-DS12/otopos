@@ -448,13 +448,13 @@ export default function BoxPageClient() {
               className="flex flex-col gap-3"
             >
               <input
-                type="password"
+                type="text"
                 value={passphraseInput}
                 onChange={(e) => setPassphraseInput(e.target.value)}
                 placeholder="合言葉"
                 maxLength={100}
                 autoFocus
-                autoComplete="current-password"
+                autoComplete="off"
                 className="w-full border border-border rounded-xl px-3 py-2.5 text-sm bg-bg placeholder:text-text-muted focus:outline-none focus:border-primary transition-colors"
               />
               {authError && (
