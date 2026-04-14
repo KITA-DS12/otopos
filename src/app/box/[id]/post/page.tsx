@@ -286,11 +286,10 @@ export default function PostPage() {
               {results.length > 0 && (
                 <div className="flex flex-col gap-2">
                   <p className="text-xs text-text-muted text-right px-1 mb-1">
-                    検索結果は{" "}
+                    provided courtesy of{" "}
                     <a href="https://www.apple.com/music/" target="_blank" rel="noopener noreferrer" className="underline">
-                      Apple Music
-                    </a>{" "}
-                    提供
+                      iTunes
+                    </a>
                   </p>
                   {results.map((track) => (
                     <button
