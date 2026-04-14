@@ -84,7 +84,7 @@ export default function SubmissionCard({ submission, track, boxId, ownerName, on
 
       {/* アクション行 */}
       {hasActions && (
-        <div className="flex items-center gap-2 px-4 pb-3 pt-0 border-t border-border/50">
+        <div className="flex items-center justify-end gap-3 px-4 pb-3 pt-0 border-t border-border/50">
           {onReplyClick && (
             <button
               onClick={onReplyClick}
@@ -94,16 +94,13 @@ export default function SubmissionCard({ submission, track, boxId, ownerName, on
               {submission.reply ? "返信を編集" : "返信する"}
             </button>
           )}
-          {onReplyClick && onDeleteClick && (
-            <span className="text-border text-xs">·</span>
-          )}
           {onDeleteClick && (
             <button
               onClick={onDeleteClick}
               className="flex items-center gap-1.5 text-xs text-text-secondary hover:text-red-500 transition-colors py-2"
             >
               <Trash2 size={13} />
-              削除
+              投稿を削除
             </button>
           )}
         </div>
