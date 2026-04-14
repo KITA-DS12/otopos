@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { MessageSquare, Trash2 } from "lucide-react";
 import AppleMusicEmbed from "@/components/AppleMusicEmbed";
 import type { StoredSubmission, ItunesTrack } from "@/types";
 
@@ -15,10 +16,13 @@ type Props = {
   track: ItunesTrack | undefined;
   boxId: string;
   ownerName?: string;
+  onReplyClick?: () => void;
+  onDeleteClick?: () => void;
 };
 
-export default function SubmissionCardExpanded({ submission, track, boxId, ownerName }: Props) {
+export default function SubmissionCardExpanded({ submission, track, boxId, ownerName, onReplyClick, onDeleteClick }: Props) {
   const artworkUrl = track?.artworkUrl100.replace("100x100", "600x600");
+  const hasActions = onReplyClick || onDeleteClick;
 
   return (
     <div className="bg-surface border border-border rounded-2xl overflow-hidden">
@@ -74,6 +78,33 @@ export default function SubmissionCardExpanded({ submission, track, boxId, owner
           <p className="text-sm text-text-primary leading-relaxed">
             {submission.reply.comment}
           </p>
+        </div>
+      )}
+
+      {/* アクション行 */}
+      {hasActions && (
+        <div className="flex items-center gap-2 px-4 pb-3 pt-0 border-t border-border/50">
+          {onReplyClick && (
+            <button
+              onClick={onReplyClick}
+              className="flex items-center gap-1.5 text-xs text-text-secondary hover:text-primary transition-colors py-2"
+            >
+              <MessageSquare size={13} />
+              {submission.reply ? "返信を編集" : "返信する"}
+            </button>
+          )}
+          {onReplyClick && onDeleteClick && (
+            <span className="text-border text-xs">·</span>
+          )}
+          {onDeleteClick && (
+            <button
+              onClick={onDeleteClick}
+              className="flex items-center gap-1.5 text-xs text-text-secondary hover:text-red-500 transition-colors py-2"
+            >
+              <Trash2 size={13} />
+              削除
+            </button>
+          )}
         </div>
       )}
     </div>

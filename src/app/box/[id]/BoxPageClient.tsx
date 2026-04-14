@@ -4,12 +4,13 @@ import { useEffect, useState, useRef } from "react";
 import { useParams, useSearchParams } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
-import { Music, Copy, Check, ChevronRight, List, LayoutList } from "lucide-react";
+import { Music, Copy, Check, ChevronRight, List, LayoutList, Lock, AlertCircle, X } from "lucide-react";
 import Header from "@/components/Header";
 import LoadingSpinner from "@/components/LoadingSpinner";
 import SubmissionCard from "@/components/SubmissionCard";
 import SubmissionCardExpanded from "@/components/SubmissionCardExpanded";
 import { useItunesLookup } from "@/hooks/useItunesLookup";
+import { usePassphrase } from "@/hooks/usePassphrase";
 import type { Box, StoredSubmission } from "@/types";
 import { DEFAULT_BOX_TITLE } from "@/lib/constants";
 
@@ -18,6 +19,10 @@ const VIEW_KEY = "otopost_view";
 function buildXShareUrl(text: string, url: string) {
   return `https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}&url=${encodeURIComponent(url)}`;
 }
+
+type PendingAction =
+  | { type: "reply"; subId: string }
+  | { type: "delete"; subId: string };
 
 export default function BoxPageClient() {
   const { id } = useParams<{ id: string }>();
@@ -30,6 +35,28 @@ export default function BoxPageClient() {
   const [copied, setCopied] = useState(false);
   const [viewMode, setViewMode] = useState<"list" | "card">("card");
   const [showFab, setShowFab] = useState(false);
+
+  // 合言葉認証
+  const { passphrase, savePassphrase } = usePassphrase(id);
+  const [authed, setAuthed] = useState(false);
+  const [passphraseInput, setPassphraseInput] = useState("");
+  const [authLoading, setAuthLoading] = useState(false);
+  const [authError, setAuthError] = useState("");
+  // 認証待ちアクション（未認証状態でボタンを押した場合）
+  const [pendingAction, setPendingAction] = useState<PendingAction | null>(null);
+
+  // 返信モーダル
+  const [replyTarget, setReplyTarget] = useState<StoredSubmission | null>(null);
+  const [replyText, setReplyText] = useState("");
+  const [replyError, setReplyError] = useState("");
+  const [replySubmitting, setReplySubmitting] = useState(false);
+
+  // 削除確認モーダル
+  const [deleteTarget, setDeleteTarget] = useState<string | null>(null);
+  const [deleteError, setDeleteError] = useState("");
+
+  // 返信後 X シェアモーダル
+  const [xShareUrl, setXShareUrl] = useState<string | null>(null);
 
   const ctaRef = useRef<HTMLAnchorElement>(null);
 
@@ -67,6 +94,126 @@ export default function BoxPageClient() {
     observer.observe(el);
     return () => observer.disconnect();
   }, [loading]);
+
+  // 保存済み合言葉で自動認証
+  useEffect(() => {
+    if (passphrase) tryAuth(passphrase, true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // 認証後にpendingActionを実行
+  useEffect(() => {
+    if (!authed || !pendingAction) return;
+    if (pendingAction.type === "reply") {
+      const sub = submissions.find((s) => s.id === pendingAction.subId);
+      if (sub) openReply(sub);
+    } else if (pendingAction.type === "delete") {
+      setDeleteTarget(pendingAction.subId);
+    }
+    setPendingAction(null);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [authed, pendingAction]);
+
+  async function tryAuth(pw: string, silent = false) {
+    setAuthLoading(true);
+    if (!silent) setAuthError("");
+    try {
+      const res = await fetch(`/api/v1/boxes/${id}/auth`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ passphrase: pw }),
+      });
+      if (!res.ok) throw new Error("合言葉が違います");
+      savePassphrase(pw);
+      setAuthed(true);
+    } catch (e) {
+      if (!silent) setAuthError(e instanceof Error ? e.message : "エラー");
+    } finally {
+      setAuthLoading(false);
+    }
+  }
+
+  function handleActionClick(action: PendingAction) {
+    if (authed) {
+      if (action.type === "reply") {
+        const sub = submissions.find((s) => s.id === action.subId);
+        if (sub) openReply(sub);
+      } else {
+        setDeleteTarget(action.subId);
+        setDeleteError("");
+      }
+    } else {
+      setPendingAction(action);
+    }
+  }
+
+  function openReply(sub: StoredSubmission) {
+    setReplyTarget(sub);
+    setReplyText(sub.reply?.comment ?? "");
+    setReplyError("");
+  }
+
+  async function submitReply() {
+    if (!replyTarget || !replyText.trim()) return;
+    setReplySubmitting(true);
+    setReplyError("");
+    const subId = replyTarget.id;
+    const trackName = replyTarget.trackName;
+    try {
+      const res = await fetch(`/api/v1/boxes/${id}/submissions/${subId}/reply`, {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+          "x-passphrase": passphrase,
+        },
+        body: JSON.stringify({ comment: replyText.trim() }),
+      });
+      if (!res.ok) throw new Error();
+      const json = await res.json();
+      setSubmissions((prev) =>
+        prev.map((s) => (s.id === subId ? { ...s, reply: json.reply } : s))
+      );
+    } catch {
+      setReplyError("送信できませんでした。再度お試しください。");
+      setReplySubmitting(false);
+      return;
+    }
+    setReplySubmitting(false);
+    setReplyTarget(null);
+    setReplyText("");
+
+    const detailUrl =
+      typeof window !== "undefined"
+        ? `${window.location.origin}/box/${id}/submissions/${subId}`
+        : "";
+
+    const SUFFIX = "\n#おとぽすと";
+    const PREFIX = `「${trackName}」を届けてもらいました！\n\n`;
+    const URL_CHARS = 23;
+    const budget = 280 - URL_CHARS - PREFIX.length - SUFFIX.length - 1;
+    const reply = replyText.trim();
+    const truncatedReply = reply.length <= budget ? reply : reply.slice(0, budget - 1) + "…";
+    const xText = `${PREFIX}${truncatedReply}${SUFFIX}`;
+    setXShareUrl(
+      `https://twitter.com/intent/tweet?text=${encodeURIComponent(xText)}&url=${encodeURIComponent(detailUrl)}`
+    );
+  }
+
+  async function confirmDelete() {
+    if (!deleteTarget) return;
+    setDeleteError("");
+    try {
+      const res = await fetch(`/api/v1/boxes/${id}/submissions/${deleteTarget}`, {
+        method: "DELETE",
+        headers: { "x-passphrase": passphrase },
+      });
+      if (!res.ok) throw new Error();
+      setSubmissions((prev) => prev.filter((s) => s.id !== deleteTarget));
+      setDeleteTarget(null);
+    } catch {
+      setDeleteError("削除できませんでした。再度お試しください。");
+    }
+  }
 
   const trackIds = submissions.map((s) => s.trackId);
   const { data: trackMap, loading: tracksLoading } = useItunesLookup(trackIds);
@@ -112,7 +259,7 @@ export default function BoxPageClient() {
   const xShareText = box.title
     ? `${box.title}\n#おとぽすと`
     : `おすすめの曲を教えてください！\n#おとぽすと`;
-  const xShareUrl = buildXShareUrl(xShareText, pageUrl);
+  const xShareUrlBox = buildXShareUrl(xShareText, pageUrl);
   const unrepliedCount = submissions.filter((s) => !s.reply).length;
 
   return (
@@ -155,7 +302,7 @@ export default function BoxPageClient() {
         <div className="flex items-center justify-between mb-8 px-1">
           <div className="flex items-center gap-3">
             <a
-              href={xShareUrl}
+              href={xShareUrlBox}
               target="_blank"
               rel="noopener noreferrer"
               className="text-sm text-text-secondary hover:text-text-primary transition-colors"
@@ -171,17 +318,15 @@ export default function BoxPageClient() {
               {copied ? "コピー済み" : "URLをコピー"}
             </button>
           </div>
-          <Link
-            href={`/box/${id}/manage`}
-            className="flex items-center gap-1 text-sm text-text-secondary hover:text-text-primary transition-colors"
-          >
-            返信・削除する
-            {unrepliedCount > 0 && (
+          {/* 未返信バッジ（オーナー向け案内） */}
+          {unrepliedCount > 0 && (
+            <p className="text-xs text-text-muted">
+              未返信{" "}
               <span className="inline-flex items-center justify-center w-4 h-4 rounded-full bg-primary text-white text-[10px] font-bold leading-none">
                 {unrepliedCount}
               </span>
-            )}
-          </Link>
+            </p>
+          )}
         </div>
 
         {/* 投稿一覧 */}
@@ -191,7 +336,7 @@ export default function BoxPageClient() {
             <p className="text-sm text-text-muted">まだ届いていません</p>
             <p className="text-xs text-text-muted">SNSでシェアして曲を集めよう</p>
             <a
-              href={xShareUrl}
+              href={xShareUrlBox}
               target="_blank"
               rel="noopener noreferrer"
               className="mt-1 text-sm text-primary font-medium hover:underline"
@@ -246,6 +391,8 @@ export default function BoxPageClient() {
                     track={trackMap[sub.trackId]}
                     boxId={id}
                     ownerName={box.ownerName}
+                    onReplyClick={() => handleActionClick({ type: "reply", subId: sub.id })}
+                    onDeleteClick={() => handleActionClick({ type: "delete", subId: sub.id })}
                   />
                 ))
               : submissions.map((sub) => (
@@ -255,6 +402,8 @@ export default function BoxPageClient() {
                     track={trackMap[sub.trackId]}
                     boxId={id}
                     ownerName={box.ownerName}
+                    onReplyClick={() => handleActionClick({ type: "reply", subId: sub.id })}
+                    onDeleteClick={() => handleActionClick({ type: "delete", subId: sub.id })}
                   />
                 ))}
           </div>
@@ -275,6 +424,172 @@ export default function BoxPageClient() {
           曲を届ける
         </Link>
       </div>
+
+      {/* ── 合言葉モーダル ── */}
+      {pendingAction && !authed && (
+        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center">
+          <div
+            className="absolute inset-0 bg-black/40"
+            onClick={() => { setPendingAction(null); setAuthError(""); setPassphraseInput(""); }}
+          />
+          <div className="relative bg-surface rounded-t-3xl sm:rounded-2xl p-6 w-full max-w-sm shadow-2xl">
+            <div className="text-center mb-5">
+              <div className="inline-flex items-center justify-center w-10 h-10 bg-primary-light rounded-2xl mb-3">
+                <Lock size={18} className="text-primary" />
+              </div>
+              <h2 className="font-bold text-text-primary">オーナー確認</h2>
+              <p className="text-sm text-text-secondary mt-1">合言葉を入力してください</p>
+            </div>
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                tryAuth(passphraseInput);
+              }}
+              className="flex flex-col gap-3"
+            >
+              <input
+                type="password"
+                value={passphraseInput}
+                onChange={(e) => setPassphraseInput(e.target.value)}
+                placeholder="合言葉"
+                maxLength={100}
+                autoFocus
+                autoComplete="current-password"
+                className="w-full border border-border rounded-xl px-3 py-2.5 text-sm bg-bg placeholder:text-text-muted focus:outline-none focus:border-primary transition-colors"
+              />
+              {authError && (
+                <div className="flex items-center gap-2 text-sm text-red-600">
+                  <AlertCircle size={13} />
+                  {authError}
+                </div>
+              )}
+              <button
+                type="submit"
+                disabled={authLoading || !passphraseInput}
+                className="bg-primary hover:bg-primary-hover disabled:opacity-50 text-white font-semibold rounded-xl py-2.5 text-sm transition-colors"
+              >
+                {authLoading ? "確認中..." : "確認する"}
+              </button>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* ── 返信モーダル ── */}
+      {replyTarget && (
+        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center">
+          <div
+            className="absolute inset-0 bg-black/40"
+            onClick={() => { setReplyTarget(null); setReplyText(""); setReplyError(""); }}
+          />
+          <div className="relative bg-surface rounded-t-3xl sm:rounded-2xl p-6 w-full max-w-sm shadow-2xl">
+            <button
+              onClick={() => { setReplyTarget(null); setReplyText(""); setReplyError(""); }}
+              className="absolute top-4 right-4 p-1 rounded-lg text-text-muted hover:text-text-primary hover:bg-bg transition-colors"
+            >
+              <X size={16} />
+            </button>
+            <h2 className="font-bold text-text-primary mb-0.5">
+              {replyTarget.reply ? "返信を編集" : "返信する"}
+            </h2>
+            <p className="text-sm text-text-muted mb-4 truncate">
+              {replyTarget.trackName}
+            </p>
+            <div className="flex flex-col gap-2">
+              <textarea
+                value={replyText}
+                onChange={(e) => setReplyText(e.target.value)}
+                maxLength={300}
+                rows={3}
+                placeholder="感想を書こう..."
+                autoFocus
+                className="w-full border border-border rounded-xl px-3 py-2.5 text-sm bg-bg placeholder:text-text-muted focus:outline-none focus:border-primary transition-colors resize-none"
+              />
+              <p className="text-xs text-text-muted text-right -mt-1">{replyText.length}/300</p>
+              {replyError && (
+                <p className="text-xs text-red-500">{replyError}</p>
+              )}
+              <button
+                onClick={submitReply}
+                disabled={!replyText.trim() || replySubmitting}
+                className="bg-primary hover:bg-primary-hover disabled:opacity-50 text-white font-semibold rounded-xl py-2.5 text-sm transition-colors"
+              >
+                {replySubmitting ? "送信中..." : "返信する"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ── 削除確認モーダル ── */}
+      {deleteTarget && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center px-4">
+          <div
+            className="absolute inset-0 bg-black/40"
+            onClick={() => { setDeleteTarget(null); setDeleteError(""); }}
+          />
+          <div className="relative bg-surface rounded-2xl p-6 w-full max-w-xs shadow-2xl">
+            <h2 className="font-bold text-text-primary mb-1">投稿を削除しますか？</h2>
+            <p className="text-sm text-text-secondary mb-5">この操作は取り消せません。</p>
+            {deleteError && (
+              <p className="text-xs text-red-500 mb-3">{deleteError}</p>
+            )}
+            <div className="flex gap-2">
+              <button
+                onClick={() => { setDeleteTarget(null); setDeleteError(""); }}
+                className="flex-1 border border-border rounded-xl py-2.5 text-sm font-medium text-text-secondary hover:bg-bg transition-colors"
+              >
+                キャンセル
+              </button>
+              <button
+                onClick={confirmDelete}
+                className="flex-1 bg-red-500 hover:bg-red-600 text-white rounded-xl py-2.5 text-sm font-semibold transition-colors"
+              >
+                削除する
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ── 返信後 X シェアモーダル ── */}
+      {xShareUrl && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center px-4">
+          <div
+            className="absolute inset-0 bg-black/40"
+            onClick={() => setXShareUrl(null)}
+          />
+          <div className="relative bg-surface rounded-2xl p-6 w-full max-w-xs shadow-2xl">
+            <button
+              onClick={() => setXShareUrl(null)}
+              className="absolute top-4 right-4 p-1 rounded-lg text-text-muted hover:text-text-primary hover:bg-bg transition-colors"
+            >
+              <X size={16} />
+            </button>
+            <h2 className="font-bold text-text-primary mb-1">返信しました！</h2>
+            <p className="text-sm text-text-secondary mb-5">
+              返信内容をXでシェアできます。
+            </p>
+            <div className="flex flex-col gap-2">
+              <a
+                href={xShareUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => setXShareUrl(null)}
+                className="block text-center bg-[#000] hover:bg-[#111] text-white rounded-xl py-2.5 text-sm font-semibold transition-colors"
+              >
+                Xでシェアする
+              </a>
+              <button
+                onClick={() => setXShareUrl(null)}
+                className="text-sm text-text-muted hover:text-text-primary py-1.5 transition-colors"
+              >
+                スキップ
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
