@@ -62,7 +62,7 @@ export default function SubmissionCardExpanded({ submission, track, boxId, owner
         </div>
       </Link>
 
-      {/* Apple Music プレビュー */}
+      {/* Apple Music プレビュー（埋め込み） */}
       {track?.trackViewUrl && (
         <div className="px-4 pb-4">
           <AppleMusicEmbed trackViewUrl={track.trackViewUrl} />
@@ -82,9 +82,10 @@ export default function SubmissionCardExpanded({ submission, track, boxId, owner
       )}
 
       {/* アクション行 */}
-      {hasActions && (
-        <div className="flex items-center justify-end gap-3 px-4 pb-3 pt-0 border-t border-border/50">
-          {onReplyClick && (
+      <div className="flex items-center justify-between px-4 pb-3 pt-0 border-t border-border/50">
+        {/* 左: オーナー操作 */}
+        <div className="flex items-center gap-3">
+          {hasActions && onReplyClick && (
             <button
               onClick={onReplyClick}
               className="flex items-center gap-1.5 text-xs text-text-secondary hover:text-primary transition-colors py-2"
@@ -93,7 +94,7 @@ export default function SubmissionCardExpanded({ submission, track, boxId, owner
               {submission.reply ? "返信を編集" : "返信する"}
             </button>
           )}
-          {onDeleteClick && (
+          {hasActions && onDeleteClick && (
             <button
               onClick={onDeleteClick}
               className="flex items-center gap-1.5 text-xs text-text-secondary hover:text-red-500 transition-colors py-2"
@@ -103,7 +104,26 @@ export default function SubmissionCardExpanded({ submission, track, boxId, owner
             </button>
           )}
         </div>
-      )}
+
+        {/* 右: Apple Music バッジ */}
+        {track?.trackViewUrl && (
+          <a
+            href={track.trackViewUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="shrink-0 bg-black rounded-lg px-2.5 py-1.5 hover:bg-neutral-800 transition-colors"
+            aria-label="Listen on Apple Music"
+          >
+            <Image
+              src="/apple-music-badge.svg"
+              alt="Listen on Apple Music"
+              width={80}
+              height={17}
+              className="h-[17px] w-auto"
+            />
+          </a>
+        )}
+      </div>
     </div>
   );
 }
