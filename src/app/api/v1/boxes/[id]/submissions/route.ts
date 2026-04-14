@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { adminDb } from "@/lib/firestore";
 import { createSubmissionSchema } from "@/schemas";
+import { checkRateLimit } from "@/lib/rateLimit";
 import type { StoredSubmission } from "@/types";
 
 export async function GET(
@@ -44,6 +45,12 @@ export async function POST(
   { params }: { params: Promise<{ id: string }> }
 ) {
   const { id } = await params;
+
+  // IPベースのレート制限: 1分間に10件まで
+  const ip = req.headers.get("x-forwarded-for")?.split(",")[0].trim() ?? "unknown";
+  if (!checkRateLimit(`submission:${ip}`, { limit: 10, windowMs: 60_000 })) {
+    return NextResponse.json({ error: "リクエストが多すぎます。しばらくお待ちください。" }, { status: 429 });
+  }
 
   const boxDoc = await adminDb.collection("boxes").doc(id).get();
   if (!boxDoc.exists) {

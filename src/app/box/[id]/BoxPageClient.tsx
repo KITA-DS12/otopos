@@ -37,6 +37,13 @@ export default function BoxPageClient() {
     if (saved === "card" || saved === "list") setViewMode(saved);
   }, []);
 
+  // ?created=1 をバナー表示後にURLから除去
+  useEffect(() => {
+    if (justCreated) {
+      window.history.replaceState(null, "", `/box/${id}`);
+    }
+  }, [justCreated, id]);
+
   useEffect(() => {
     Promise.all([
       fetch(`/api/v1/boxes/${id}`).then((r) => r.json()),
