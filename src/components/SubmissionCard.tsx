@@ -112,7 +112,7 @@ export default function SubmissionCard({ submission, track, boxId, ownerName, on
             href={track.trackViewUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="shrink-0 w-7 h-7 rounded-lg flex items-center justify-center transition-opacity hover:opacity-80 bg-gradient-to-br from-[#FC3C5E] to-[#C7153A]"
+            className="shrink-0 w-7 h-7 rounded-lg flex items-center justify-center transition-opacity hover:opacity-80 bg-gradient-to-br from-[#FF6B8A] to-[#FA2C55]"
             aria-label="Listen on Apple Music"
           >
             <Image
