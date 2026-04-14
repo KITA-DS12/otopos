@@ -111,15 +111,15 @@ export default function SubmissionCardExpanded({ submission, track, boxId, owner
             href={track.trackViewUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="shrink-0 bg-black rounded-lg px-2.5 py-1.5 hover:bg-neutral-800 transition-colors"
+            className="shrink-0 w-7 h-7 bg-black rounded-lg flex items-center justify-center hover:bg-neutral-800 transition-colors"
             aria-label="Listen on Apple Music"
           >
             <Image
-              src="/apple-music-badge.svg"
-              alt="Listen on Apple Music"
-              width={80}
-              height={17}
-              className="h-[17px] w-auto"
+              src="/apple-music-icon.svg"
+              alt="Apple Music"
+              width={16}
+              height={16}
+              className="w-4 h-4"
             />
           </a>
         )}
