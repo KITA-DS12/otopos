@@ -260,8 +260,6 @@ export default function BoxPageClient() {
     ? `${box.title}\n#おとぽすと`
     : `おすすめの曲を教えてください！\n#おとぽすと`;
   const xShareUrlBox = buildXShareUrl(xShareText, pageUrl);
-  const unrepliedCount = submissions.filter((s) => !s.reply).length;
-
   return (
     <div className="min-h-screen flex flex-col">
       <Header />
@@ -318,15 +316,6 @@ export default function BoxPageClient() {
               {copied ? "コピー済み" : "URLをコピー"}
             </button>
           </div>
-          {/* 未返信バッジ（オーナー向け案内） */}
-          {unrepliedCount > 0 && (
-            <p className="text-xs text-text-muted">
-              未返信{" "}
-              <span className="inline-flex items-center justify-center w-4 h-4 rounded-full bg-primary text-white text-[10px] font-bold leading-none">
-                {unrepliedCount}
-              </span>
-            </p>
-          )}
         </div>
 
         {/* 投稿一覧 */}
