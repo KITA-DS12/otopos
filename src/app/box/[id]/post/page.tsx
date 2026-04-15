@@ -8,6 +8,7 @@ import { Search, ArrowLeft, Music, X, AlertCircle, ChevronRight, Plus } from "lu
 import Header from "@/components/Header";
 import type { ItunesTrack, Box } from "@/types";
 import { DEFAULT_BOX_TITLE } from "@/lib/constants";
+import { fetchWithJSONP } from "@/lib/itunesJsonp";
 
 const NICKNAME_KEY = "otopost_nickname";
 
@@ -67,9 +68,9 @@ export default function PostPage() {
         lang: "ja_jp",
         limit: "50",
       });
-      const res = await fetch(`https://itunes.apple.com/search?${params.toString()}`);
-      if (!res.ok) throw new Error();
-      const json = await res.json();
+      const json = await fetchWithJSONP<{ results?: ItunesTrack[] }>(
+        `https://itunes.apple.com/search?${params.toString()}`
+      );
       setResults(json.results ?? []);
     } catch {
       setSearchError(true);
