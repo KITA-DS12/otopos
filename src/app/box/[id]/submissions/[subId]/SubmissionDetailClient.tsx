@@ -11,6 +11,7 @@ import AppleMusicEmbed from "@/components/AppleMusicEmbed";
 import { usePassphrase } from "@/hooks/usePassphrase";
 import type { StoredSubmission, ItunesTrack } from "@/types";
 import { DEFAULT_BOX_TITLE } from "@/lib/constants";
+import { fetchWithJSONP } from "@/lib/itunesJsonp";
 
 function formatDate(iso: string) {
   const d = new Date(iso);
@@ -59,10 +60,9 @@ export default function SubmissionDetailClient() {
       if (subData.error) return;
       setSubmission(subData);
 
-      const lookupRes = await fetch(
+      const lookupJson = await fetchWithJSONP<{ results?: ItunesTrack[] }>(
         `https://itunes.apple.com/lookup?id=${subData.trackId}&entity=song&country=JP&lang=ja_jp`
       );
-      const lookupJson = await lookupRes.json();
       const item = lookupJson.results?.find(
         (r: ItunesTrack) => String(r.trackId) === subData.trackId
       );
