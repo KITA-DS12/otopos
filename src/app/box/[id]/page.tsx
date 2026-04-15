@@ -16,7 +16,7 @@ export async function generateMetadata(
   const description = `${ownerName}さんのリクエスト箱`;
 
   return {
-    title: `${title} | おとぽすと`,
+    title,
     description,
     openGraph: {
       title,

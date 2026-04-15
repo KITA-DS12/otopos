@@ -20,7 +20,7 @@ export async function generateMetadata(
   const description = data.comment || `${data.artistName}の曲が届きました`;
 
   return {
-    title: `${title} | おとぽすと`,
+    title,
     description,
     openGraph: {
       title,
