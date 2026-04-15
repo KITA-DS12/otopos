@@ -6,19 +6,19 @@ export const metadata: Metadata = {
     default: "おとぽすと",
     template: "%s | おとぽすと",
   },
-  description: "音楽を、誰かへ届ける箱。",
+  description: "お題を投げると、おすすめの曲が集まる。登録不要、匿名で気軽におすすめを送れます。",
   metadataBase: new URL("https://otopost.app"),
   openGraph: {
     type: "website",
     url: "https://otopost.app",
     title: "おとぽすと",
-    description: "音楽を、誰かへ届ける箱。",
+    description: "お題を投げると、おすすめの曲が集まる。登録不要、匿名で気軽におすすめを送れます。",
     siteName: "おとぽすと",
   },
   twitter: {
     card: "summary_large_image",
     title: "おとぽすと",
-    description: "音楽を、誰かへ届ける箱。",
+    description: "お題を投げると、おすすめの曲が集まる。登録不要、匿名で気軽におすすめを送れます。",
   },
   icons: {
     icon: "/logo.png",

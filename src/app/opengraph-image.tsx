@@ -97,7 +97,7 @@ export default function Image() {
               margin: 0,
             }}
           >
-            音楽を、誰かへ届ける箱。
+            お題を投げると、おすすめの曲が集まる。
           </p>
           <p
             style={{
@@ -107,7 +107,7 @@ export default function Image() {
               lineHeight: 1.6,
             }}
           >
-            お題を作ってシェアすると、おすすめの曲を届けてもらえます。
+            登録不要、匿名で気軽におすすめを送れます。
           </p>
         </div>
       </div>

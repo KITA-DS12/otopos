@@ -85,10 +85,10 @@ export default function HomePage() {
         <div className="text-center mb-12">
           <Image src="/logo.png" alt="" width={56} height={56} className="mx-auto mb-4" />
           <h1 className="text-2xl font-bold text-text-primary mb-2">
-            好きな曲を、届けてもらおう。
+            お題を投げると、おすすめの曲が集まる。
           </h1>
           <p className="text-text-secondary text-sm leading-relaxed">
-            箱を作ってSNSでシェアすると、おすすめの曲を投稿してもらえます。
+            登録不要、匿名で気軽におすすめを送れます。
           </p>
         </div>
 
