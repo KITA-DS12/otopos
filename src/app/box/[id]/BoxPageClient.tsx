@@ -14,6 +14,7 @@ import { usePassphrase } from "@/hooks/usePassphrase";
 import Footer from "@/components/Footer";
 import type { Box, StoredSubmission } from "@/types";
 import { DEFAULT_BOX_TITLE } from "@/lib/constants";
+import { trackEvent } from "@/lib/analytics";
 
 const VIEW_KEY = "otopost_view";
 
@@ -236,6 +237,7 @@ export default function BoxPageClient() {
     setReplySubmitting(false);
     setReplyTarget(null);
     setReplyText("");
+    trackEvent("reply_sent");
 
     const detailUrl =
       typeof window !== "undefined"
@@ -282,6 +284,7 @@ export default function BoxPageClient() {
     await navigator.clipboard.writeText(pageUrl);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
+    trackEvent("copy_url");
   }
 
   function toggleView(mode: "list" | "card") {
@@ -354,6 +357,7 @@ export default function BoxPageClient() {
               href={xShareUrlBox}
               target="_blank"
               rel="noopener noreferrer"
+              onClick={() => trackEvent("x_share", { context: "box" })}
               className="text-sm text-text-secondary hover:text-text-primary transition-colors"
             >
               Xで募集する
@@ -685,7 +689,7 @@ export default function BoxPageClient() {
                 href={xShareUrlBox}
                 target="_blank"
                 rel="noopener noreferrer"
-                onClick={() => setShowCreatedModal(false)}
+                onClick={() => { setShowCreatedModal(false); trackEvent("x_share", { context: "box_created" }); }}
                 className="flex items-center justify-center gap-2 bg-[#000] hover:bg-[#111] text-white rounded-xl py-2.5 text-sm font-semibold transition-colors"
               >
                 <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true">
@@ -727,7 +731,7 @@ export default function BoxPageClient() {
                 href={xShareUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                onClick={() => setXShareUrl(null)}
+                onClick={() => { setXShareUrl(null); trackEvent("x_share", { context: "reply" }); }}
                 className="block text-center bg-[#000] hover:bg-[#111] text-white rounded-xl py-2.5 text-sm font-semibold transition-colors"
               >
                 Xでシェアする

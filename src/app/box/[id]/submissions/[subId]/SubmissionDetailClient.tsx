@@ -12,6 +12,7 @@ import { usePassphrase } from "@/hooks/usePassphrase";
 import type { StoredSubmission, ItunesTrack } from "@/types";
 import { DEFAULT_BOX_TITLE } from "@/lib/constants";
 import { fetchWithJSONP } from "@/lib/itunesJsonp";
+import { trackEvent } from "@/lib/analytics";
 
 function formatDate(iso: string) {
   const d = new Date(iso);
@@ -147,6 +148,7 @@ export default function SubmissionDetailClient() {
       setSubmission((prev) => prev ? { ...prev, reply: json.reply } : prev);
       setShowReplyModal(false);
       setReplyText("");
+      trackEvent("reply_sent");
 
       const SUFFIX = `\n\n「${submission.trackName} / ${submission.artistName}」\n#おとぽすと`;
       const URL_CHARS = 23;
@@ -289,6 +291,7 @@ export default function SubmissionDetailClient() {
             )}`}
             target="_blank"
             rel="noopener noreferrer"
+            onClick={() => trackEvent("x_share", { context: "submission" })}
             className="flex items-center justify-center gap-2 flex-[2] bg-[#000] hover:bg-[#111] text-white rounded-2xl py-3 text-sm font-semibold transition-colors"
           >
             <svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor">
@@ -442,7 +445,7 @@ export default function SubmissionDetailClient() {
                 href={xShareUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                onClick={() => setXShareUrl(null)}
+                onClick={() => { setXShareUrl(null); trackEvent("x_share", { context: "reply" }); }}
                 className="block text-center bg-[#000] hover:bg-[#111] text-white rounded-xl py-2.5 text-sm font-semibold transition-colors"
               >
                 Xでシェアする

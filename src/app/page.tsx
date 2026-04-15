@@ -7,6 +7,7 @@ import { ChevronRight, AlertCircle, ChevronLeft } from "lucide-react";
 import Link from "next/link";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
+import { trackEvent } from "@/lib/analytics";
 
 const OWNER_NAME_KEY = "otopost_owner_name";
 const MY_BOXES_KEY = "otopost_my_boxes";
@@ -64,6 +65,7 @@ export default function HomePage() {
       if (!res.ok) throw new Error(json.error ?? "エラーが発生しました");
       localStorage.setItem(OWNER_NAME_KEY, ownerName.trim());
       saveBox({ id: json.id, title: title.trim(), ownerName: ownerName.trim(), createdAt: new Date().toISOString() });
+      trackEvent("create_box");
       router.push(`/box/${json.id}?created=1`);
     } catch (e) {
       setError(e instanceof Error ? e.message : "エラーが発生しました");

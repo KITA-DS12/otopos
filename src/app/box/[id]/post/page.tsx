@@ -9,6 +9,7 @@ import Header from "@/components/Header";
 import type { ItunesTrack, Box } from "@/types";
 import { DEFAULT_BOX_TITLE } from "@/lib/constants";
 import { fetchWithJSONP } from "@/lib/itunesJsonp";
+import { trackEvent } from "@/lib/analytics";
 
 const NICKNAME_KEY = "otopost_nickname";
 
@@ -72,6 +73,7 @@ export default function PostPage() {
         `https://itunes.apple.com/search?${params.toString()}`
       );
       setResults(json.results ?? []);
+      trackEvent("song_search");
     } catch {
       setSearchError(true);
     } finally {
@@ -107,6 +109,7 @@ export default function PostPage() {
       });
       const json = await res.json();
       if (!res.ok) throw new Error(json.error ?? "エラーが発生しました");
+      trackEvent("submit_song");
       const params = new URLSearchParams({
         track: selected.trackName,
         artist: selected.artistName,
