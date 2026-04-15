@@ -1,5 +1,8 @@
 import type { Metadata } from "next";
+import Script from "next/script";
 import "./globals.css";
+
+const GA_ID = process.env.NEXT_PUBLIC_FIREBASE_MEASUREMENT_ID;
 
 export const metadata: Metadata = {
   title: {
@@ -34,6 +37,22 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="ja" className="h-full">
+      {GA_ID && (
+        <>
+          <Script
+            src={`https://www.googletagmanager.com/gtag/js?id=${GA_ID}`}
+            strategy="afterInteractive"
+          />
+          <Script id="ga-init" strategy="afterInteractive">
+            {`
+              window.dataLayer = window.dataLayer || [];
+              function gtag(){dataLayer.push(arguments);}
+              gtag('js', new Date());
+              gtag('config', '${GA_ID}');
+            `}
+          </Script>
+        </>
+      )}
       {/* suppressHydrationWarning: パスワードマネージャー等のブラウザ拡張によるDOM注入を無視する */}
       <body suppressHydrationWarning className="min-h-full flex flex-col bg-bg text-text-primary">
         {children}
