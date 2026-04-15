@@ -94,6 +94,28 @@ export default function HomePage() {
           </p>
         </div>
 
+        {/* 使い方 */}
+        <div className="w-full max-w-md flex justify-between gap-2 mb-10 px-2">
+          {[
+            { step: "1", label: "箱をつくる", sub: "お題を設定" },
+            { step: "2", label: "シェアする", sub: "SNSで拡散" },
+            { step: "3", label: "曲が集まる", sub: "匿名で届く" },
+          ].map(({ step, label, sub }, i, arr) => (
+            <div key={step} className="flex items-center gap-2 flex-1">
+              <div className="flex flex-col items-center flex-1">
+                <div className="w-8 h-8 rounded-full bg-primary-light flex items-center justify-center mb-1.5">
+                  <span className="text-xs font-bold text-primary">{step}</span>
+                </div>
+                <p className="text-xs font-semibold text-text-primary">{label}</p>
+                <p className="text-[11px] text-text-muted">{sub}</p>
+              </div>
+              {i < arr.length - 1 && (
+                <ChevronRight size={14} className="text-border shrink-0 mb-4" />
+              )}
+            </div>
+          ))}
+        </div>
+
         {/* フォーム */}
         <div className="w-full max-w-md bg-surface border border-border rounded-2xl p-6 mb-10">
           <h2 className="font-semibold text-text-primary mb-5">箱をつくる</h2>
