@@ -1,28 +1,19 @@
 import { ImageResponse } from "next/og";
 import { adminDb } from "@/lib/firestore";
 import { DEFAULT_BOX_TITLE } from "@/lib/constants";
+import fs from "fs";
+import path from "path";
 
 export const alt = "おとぽすと";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 export const revalidate = 86400;
 
-async function loadFont(): Promise<ArrayBuffer> {
-  // Satori は woff2 未対応のため、TTF を返す古い UA を使用する
-  const css = await fetch(
-    "https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@700",
-    {
-      headers: {
-        "User-Agent":
-          "Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.1; SV1)",
-      },
-    }
-  ).then((r) => r.text());
-
-  const url = css.match(/src: url\((.+?)\) format\('truetype'\)/)?.[1]
-    ?? css.match(/src: url\((.+?)\)/)?.[1];
-  if (!url) throw new Error("Font URL not found");
-  return fetch(url).then((r) => r.arrayBuffer());
+function loadFont(): ArrayBuffer {
+  // Satori は TTF/OTF のみ対応。public/fonts に同梱したフォントを直接読む。
+  const fontPath = path.join(process.cwd(), "public/fonts/NotoSansJP-Bold.ttf");
+  const buffer = fs.readFileSync(fontPath);
+  return buffer.buffer.slice(buffer.byteOffset, buffer.byteOffset + buffer.byteLength) as ArrayBuffer;
 }
 
 function truncate(text: string, max: number): string {
@@ -37,7 +28,7 @@ export default async function Image({
   const { id } = await params;
 
   const [fontData, boxDoc] = await Promise.all([
-    loadFont(),
+    Promise.resolve(loadFont()),
     adminDb.collection("boxes").doc(id).get(),
   ]);
 
