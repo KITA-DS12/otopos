@@ -22,6 +22,33 @@ function truncate(text: string, max: number): string {
   return text.length <= max ? text : text.slice(0, max - 1) + "…";
 }
 
+// 文字コードポイントで全角（CJK・ひらがな・カタカナ等）か判定し、
+// フォントサイズ基準の推定描画幅を返す
+function estimateCharWidth(ch: string, fontSize: number): number {
+  const cp = ch.codePointAt(0) ?? 0;
+  const isFullWidth =
+    (cp >= 0x1100 && cp <= 0x115f) ||   // ハングル母音字母
+    (cp >= 0x2e80 && cp <= 0x303e) ||   // CJK 部首・記号
+    (cp >= 0x3041 && cp <= 0x33bf) ||   // ひらがな・カタカナ・CJK記号
+    (cp >= 0x4e00 && cp <= 0x9fff) ||   // CJK統合漢字
+    (cp >= 0xac00 && cp <= 0xd7af) ||   // ハングル音節
+    (cp >= 0xf900 && cp <= 0xfaff) ||   // CJK互換漢字
+    (cp >= 0xfe10 && cp <= 0xfe1f) ||   // 縦書き形
+    (cp >= 0xfe30 && cp <= 0xfe6f) ||   // CJK互換形
+    (cp >= 0xff00 && cp <= 0xffef);     // 全角英数・半角カタカナ
+  return isFullWidth ? fontSize : fontSize * 0.55;
+}
+
+// 描画幅の推定値からテキストが1行に収まるかを判定する
+function fitsOnOneLine(text: string, fontSize: number, maxWidth: number): boolean {
+  let total = 0;
+  for (const ch of text) {
+    total += estimateCharWidth(ch, fontSize);
+    if (total > maxWidth) return false;
+  }
+  return true;
+}
+
 export default async function Image({
   params,
 }: {
@@ -39,6 +66,11 @@ export default async function Image({
     : DEFAULT_BOX_TITLE;
 
   const title = truncate(rawTitle, 52);
+
+  // padding 80px × 2 を引いたコンテンツ幅に収まるか推定
+  const FONT_SIZE = 56;
+  const CONTENT_WIDTH = 1200 - 80 * 2;
+  const oneLine = fitsOnOneLine(title, FONT_SIZE, CONTENT_WIDTH);
 
   return new ImageResponse(
     (
@@ -103,21 +135,23 @@ export default async function Image({
           </span>
         </div>
 
-        {/* タイトル */}
+        {/* タイトル: 1行なら中央寄せ、複数行なら左寄せ */}
         <div
           style={{
             flex: 1,
             display: "flex",
             alignItems: "center",
+            justifyContent: oneLine ? "center" : "flex-start",
           }}
         >
           <p
             style={{
-              fontSize: "56px",
+              fontSize: `${FONT_SIZE}px`,
               fontWeight: 700,
               color: "#1c1917",
               lineHeight: 1.6,
               margin: 0,
+              textAlign: oneLine ? "center" : "left",
             }}
           >
             {title}
