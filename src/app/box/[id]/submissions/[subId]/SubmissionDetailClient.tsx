@@ -324,7 +324,7 @@ export default function SubmissionDetailClient() {
               <Music size={18} />
             </div>
             <div className="text-left">
-              <p className="font-bold text-base leading-snug">あなたも曲を投稿する</p>
+              <p className="font-bold text-base leading-snug">あなたのおすすめも届けよう</p>
               <p className="text-xs text-white/75 mt-0.5">あなたのおすすめの曲を届けよう</p>
             </div>
           </div>
