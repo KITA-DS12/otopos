@@ -32,7 +32,7 @@ export default function SubmissionCard({ submission, track, boxId, ownerName, on
         <div className="flex justify-end mb-1">
           <p className="text-[11px] text-text-muted">{formatDate(submission.createdAt)}</p>
         </div>
-        <div className="flex gap-3">
+        <div className="flex items-start gap-3">
           {/* ジャケット */}
           <div className="shrink-0 w-14 h-14 rounded-lg overflow-hidden bg-border">
             {artworkUrl ? (
