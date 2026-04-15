@@ -325,7 +325,7 @@ export default function SubmissionDetailClient() {
             </div>
             <div className="text-left">
               <p className="font-bold text-base leading-snug">あなたのおすすめも届けよう</p>
-              <p className="text-xs text-white/75 mt-0.5">あなたのおすすめの曲を届けよう</p>
+              <p className="text-xs text-white/75 mt-0.5">登録不要・匿名で届けられます</p>
             </div>
           </div>
           <ArrowLeft size={18} className="shrink-0 opacity-70 rotate-180 group-hover:translate-x-0.5 transition-transform" />
