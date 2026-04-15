@@ -96,30 +96,35 @@ export default function SubmissionDetailClient() {
 
         {/* 回答カード */}
         <div className="bg-surface border border-border rounded-2xl overflow-hidden mb-6">
-          {/* アートワーク + 楽曲情報 */}
-          <div className="flex flex-col items-center text-center px-6 pt-6 pb-4">
-            <div className="w-44 h-44 rounded-2xl overflow-hidden shadow-lg bg-border mb-4 shrink-0">
-              {track?.artworkUrl100 && (
-                <Image
-                  src={track.artworkUrl100.replace("100x100", "600x600")}
-                  alt={submission.trackName}
-                  width={176}
-                  height={176}
-                  className="object-cover w-full h-full"
-                />
+          {track?.trackViewUrl ? (
+            /* Preview あり: embed を先頭に配置 */
+            <AppleMusicEmbed trackViewUrl={track.trackViewUrl} />
+          ) : (
+            /* Preview なし: アートワーク + 楽曲情報 */
+            <div className="flex flex-col items-center text-center px-6 pt-6 pb-4">
+              <div className="w-44 h-44 rounded-2xl overflow-hidden shadow-lg bg-border mb-4 shrink-0">
+                {track?.artworkUrl100 && (
+                  <Image
+                    src={track.artworkUrl100.replace("100x100", "600x600")}
+                    alt={submission.trackName}
+                    width={176}
+                    height={176}
+                    className="object-cover w-full h-full"
+                  />
+                )}
+              </div>
+              <h1 className="font-bold text-xl text-text-primary leading-snug mb-1">
+                {submission.trackName}
+              </h1>
+              <p className="text-sm text-text-secondary">{submission.artistName}</p>
+              {track?.collectionName && (
+                <p className="text-xs text-text-muted mt-0.5">{track.collectionName}</p>
               )}
             </div>
-            <h1 className="font-bold text-xl text-text-primary leading-snug mb-1">
-              {submission.trackName}
-            </h1>
-            <p className="text-sm text-text-secondary">{submission.artistName}</p>
-            {track?.collectionName && (
-              <p className="text-xs text-text-muted mt-0.5">{track.collectionName}</p>
-            )}
-          </div>
+          )}
 
           {/* 投稿者のコメント */}
-          <div className="px-4 pb-4">
+          <div className="px-4 py-4 border-t border-border">
             {submission.comment && (
               <div className="bg-bg rounded-xl px-4 py-3 mb-2">
                 <p className="text-sm text-text-primary leading-relaxed">
@@ -131,13 +136,6 @@ export default function SubmissionDetailClient() {
               by {submission.nickname} · {formatDate(submission.createdAt)}
             </p>
           </div>
-
-          {/* Apple Music embed */}
-          {track?.trackViewUrl && (
-            <div className="border-t border-border">
-              <AppleMusicEmbed trackViewUrl={track.trackViewUrl} />
-            </div>
-          )}
 
           {/* オーナーの返信 */}
           {submission.reply && (
