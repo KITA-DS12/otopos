@@ -262,7 +262,7 @@ export default function SubmissionDetailClient() {
         {/* 回答 CTA */}
         <Link
           href={`/box/${id}/post`}
-          className="mt-4 group flex items-center justify-between w-full bg-primary hover:bg-primary-hover text-white rounded-2xl px-5 py-5 shadow-md transition-colors"
+          className="mt-8 group flex items-center justify-between w-full bg-primary hover:bg-primary-hover text-white rounded-2xl px-5 py-5 shadow-md transition-colors"
         >
           <div className="flex items-center gap-3">
             <div className="w-9 h-9 rounded-xl bg-white/20 flex items-center justify-center shrink-0">
