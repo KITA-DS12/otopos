@@ -328,14 +328,14 @@ export default function BoxPageClient() {
             alt={box.title || DEFAULT_BOX_TITLE}
             className="w-full rounded-2xl shadow-sm mb-2"
           />
-          <p className="text-sm text-text-secondary px-1">by {box.ownerName}</p>
+          <p className="text-sm text-text-secondary px-1 text-right">by {box.ownerName}</p>
         </div>
 
         {/* 投稿CTA */}
         <Link
           ref={ctaRef}
           href={`/box/${id}/post`}
-          className="group flex items-center justify-between w-full bg-primary hover:bg-primary-hover text-white rounded-2xl px-5 py-4 mb-4 transition-colors"
+          className="group flex items-center justify-between w-full bg-primary hover:bg-primary-hover text-white rounded-2xl px-5 py-5 mb-4 shadow-md transition-colors"
         >
           <div className="flex items-center gap-3">
             <div className="w-9 h-9 rounded-xl bg-white/20 flex items-center justify-center shrink-0">
