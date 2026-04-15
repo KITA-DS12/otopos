@@ -94,60 +94,63 @@ export default function SubmissionDetailClient() {
           <p className="text-sm text-text-secondary px-1 text-right">by {ownerName}</p>
         </div>
 
-        {/* アートワーク + 楽曲情報 */}
-        <div className="flex flex-col items-center text-center mb-6">
-          <div className="w-48 h-48 rounded-2xl overflow-hidden shadow-lg bg-border mb-4 shrink-0">
-            {track?.artworkUrl100 && (
-              <Image
-                src={track.artworkUrl100.replace("100x100", "600x600")}
-                alt={submission.trackName}
-                width={192}
-                height={192}
-                className="object-cover w-full h-full"
-              />
+        {/* 回答カード */}
+        <div className="bg-surface border border-border rounded-2xl overflow-hidden mb-6">
+          {/* アートワーク + 楽曲情報 */}
+          <div className="flex flex-col items-center text-center px-6 pt-6 pb-4">
+            <div className="w-44 h-44 rounded-2xl overflow-hidden shadow-lg bg-border mb-4 shrink-0">
+              {track?.artworkUrl100 && (
+                <Image
+                  src={track.artworkUrl100.replace("100x100", "600x600")}
+                  alt={submission.trackName}
+                  width={176}
+                  height={176}
+                  className="object-cover w-full h-full"
+                />
+              )}
+            </div>
+            <h1 className="font-bold text-xl text-text-primary leading-snug mb-1">
+              {submission.trackName}
+            </h1>
+            <p className="text-sm text-text-secondary">{submission.artistName}</p>
+            {track?.collectionName && (
+              <p className="text-xs text-text-muted mt-0.5">{track.collectionName}</p>
             )}
           </div>
-          <h1 className="font-bold text-xl text-text-primary leading-snug mb-1">
-            {submission.trackName}
-          </h1>
-          <p className="text-sm text-text-secondary">{submission.artistName}</p>
-          {track?.collectionName && (
-            <p className="text-xs text-text-muted mt-0.5">{track.collectionName}</p>
-          )}
-        </div>
 
-        {/* 投稿者のコメント */}
-        <div className="mb-6">
-          {submission.comment && (
-            <div className="bg-surface border border-border rounded-2xl px-4 py-3 mb-2">
+          {/* 投稿者のコメント */}
+          <div className="px-4 pb-4">
+            {submission.comment && (
+              <div className="bg-bg rounded-xl px-4 py-3 mb-2">
+                <p className="text-sm text-text-primary leading-relaxed">
+                  {submission.comment}
+                </p>
+              </div>
+            )}
+            <p className="text-xs text-text-muted text-right">
+              by {submission.nickname} · {formatDate(submission.createdAt)}
+            </p>
+          </div>
+
+          {/* Apple Music embed */}
+          {track?.trackViewUrl && (
+            <div className="border-t border-border">
+              <AppleMusicEmbed trackViewUrl={track.trackViewUrl} />
+            </div>
+          )}
+
+          {/* オーナーの返信 */}
+          {submission.reply && (
+            <div className="border-t border-primary/20 bg-primary-light px-4 py-3">
+              <p className="text-xs text-primary font-semibold mb-1.5">
+                {ownerName}（オーナー）からの返信
+              </p>
               <p className="text-sm text-text-primary leading-relaxed">
-                {submission.comment}
+                {submission.reply.comment}
               </p>
             </div>
           )}
-          <p className="text-xs text-text-muted text-center">
-            by {submission.nickname} · {formatDate(submission.createdAt)}
-          </p>
         </div>
-
-        {/* Apple Music embed */}
-        {track?.trackViewUrl && (
-          <div className="mb-6">
-            <AppleMusicEmbed trackViewUrl={track.trackViewUrl} />
-          </div>
-        )}
-
-        {/* オーナーの返信 */}
-        {submission.reply && (
-          <div className="bg-primary-light border border-primary/20 rounded-2xl px-4 py-3 mb-6">
-            <p className="text-xs text-primary font-semibold mb-1.5">
-              {ownerName}（オーナー）からの返信
-            </p>
-            <p className="text-sm text-text-primary leading-relaxed">
-              {submission.reply.comment}
-            </p>
-          </div>
-        )}
 
         {/* 回答 CTA */}
         <Link
