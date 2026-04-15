@@ -8,17 +8,19 @@ export const contentType = "image/png";
 export const revalidate = 86400;
 
 async function loadFont(): Promise<ArrayBuffer> {
+  // Satori は woff2 未対応のため、TTF を返す古い UA を使用する
   const css = await fetch(
     "https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@700",
     {
       headers: {
         "User-Agent":
-          "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
+          "Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.1; SV1)",
       },
     }
   ).then((r) => r.text());
 
-  const url = css.match(/src: url\((.+?)\) format\('woff2'\)/)?.[1];
+  const url = css.match(/src: url\((.+?)\) format\('truetype'\)/)?.[1]
+    ?? css.match(/src: url\((.+?)\)/)?.[1];
   if (!url) throw new Error("Font URL not found");
   return fetch(url).then((r) => r.arrayBuffer());
 }
