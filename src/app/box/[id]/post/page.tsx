@@ -149,14 +149,16 @@ export default function PostPage() {
           箱に戻る
         </Link>
 
-        {box && (
-          <div className="bg-primary-light border border-primary/20 rounded-2xl px-4 py-3 mb-6">
-            <p className="text-xs text-primary font-medium mb-0.5">お題</p>
-            <p className="text-sm text-text-primary font-semibold">
-              {box.title || DEFAULT_BOX_TITLE}
-            </p>
-          </div>
-        )}
+        <div className="mb-6">
+          <img
+            src={`/box/${id}/opengraph-image`}
+            alt={box?.title || DEFAULT_BOX_TITLE}
+            className="w-full rounded-2xl shadow-sm mb-2"
+          />
+          {box?.ownerName && (
+            <p className="text-sm text-text-secondary px-1 text-right">by {box.ownerName}</p>
+          )}
+        </div>
 
         <form onSubmit={handleSubmit} className="flex flex-col gap-4">
           <h1 className="font-bold text-text-primary">回答する</h1>
