@@ -24,7 +24,7 @@ export async function generateMetadata(
       siteName: "おとぽすと",
     },
     twitter: {
-      card: "summary",
+      card: "summary_large_image",
       title,
       description,
     },
