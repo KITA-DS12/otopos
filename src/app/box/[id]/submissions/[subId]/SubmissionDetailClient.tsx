@@ -1,10 +1,10 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useParams } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowLeft, Music, MessageSquare, Lock, AlertCircle, X } from "lucide-react";
+import { ArrowLeft, Music, MessageSquare, Trash2, Lock, AlertCircle, X } from "lucide-react";
 import Header from "@/components/Header";
 import LoadingSpinner from "@/components/LoadingSpinner";
 import AppleMusicEmbed from "@/components/AppleMusicEmbed";
@@ -17,8 +17,11 @@ function formatDate(iso: string) {
   return `${d.getMonth() + 1}月${d.getDate()}日 ${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
 }
 
+type PendingAction = "reply" | "delete";
+
 export default function SubmissionDetailClient() {
   const { id, subId } = useParams<{ id: string; subId: string }>();
+  const router = useRouter();
 
   const [submission, setSubmission] = useState<StoredSubmission | null>(null);
   const [track, setTrack] = useState<ItunesTrack | null>(null);
@@ -29,6 +32,7 @@ export default function SubmissionDetailClient() {
   // 合言葉認証
   const { passphrase, savePassphrase } = usePassphrase(id);
   const [authed, setAuthed] = useState(false);
+  const [pendingAction, setPendingAction] = useState<PendingAction | null>(null);
   const [showPassphraseModal, setShowPassphraseModal] = useState(false);
   const [passphraseInput, setPassphraseInput] = useState("");
   const [authLoading, setAuthLoading] = useState(false);
@@ -40,25 +44,27 @@ export default function SubmissionDetailClient() {
   const [replyError, setReplyError] = useState("");
   const [replySubmitting, setReplySubmitting] = useState(false);
 
+  // 削除確認モーダル
+  const [showDeleteModal, setShowDeleteModal] = useState(false);
+  const [deleteError, setDeleteError] = useState("");
+
   useEffect(() => {
     Promise.all([
       fetch(`/api/v1/boxes/${id}`).then((r) => r.json()),
-      fetch(`/api/v1/boxes/${id}/submissions`).then((r) => r.json()),
-    ]).then(async ([boxData, json]) => {
+      fetch(`/api/v1/boxes/${id}/submissions/${subId}`).then((r) => r.json()),
+    ]).then(async ([boxData, subData]) => {
       setOwnerName(boxData.ownerName ?? "匿名");
       setBoxTitle(boxData.title || DEFAULT_BOX_TITLE);
-      const found = (json.submissions as StoredSubmission[]).find(
-        (s) => s.id === subId
-      );
-      if (!found) return;
-      setSubmission(found);
+
+      if (subData.error) return;
+      setSubmission(subData);
 
       const lookupRes = await fetch(
-        `https://itunes.apple.com/lookup?id=${found.trackId}&entity=song&country=JP&lang=ja_jp`
+        `https://itunes.apple.com/lookup?id=${subData.trackId}&entity=song&country=JP&lang=ja_jp`
       );
       const lookupJson = await lookupRes.json();
       const item = lookupJson.results?.find(
-        (r: ItunesTrack) => String(r.trackId) === found.trackId
+        (r: ItunesTrack) => String(r.trackId) === subData.trackId
       );
       if (item) setTrack(item);
     })
@@ -84,11 +90,11 @@ export default function SubmissionDetailClient() {
       savePassphrase(pw);
       setAuthed(true);
       if (!silent) {
-        // 合言葉モーダルから認証した場合はそのまま返信モーダルへ
         setShowPassphraseModal(false);
-        setReplyText(submission?.reply?.comment ?? "");
-        setReplyError("");
-        setShowReplyModal(true);
+        // 認証後に pending だったアクションを実行
+        if (pendingAction === "reply") openReplyModal();
+        else if (pendingAction === "delete") openDeleteModal();
+        setPendingAction(null);
       }
     } catch (e) {
       if (!silent) setAuthError(e instanceof Error ? e.message : "エラー");
@@ -97,16 +103,27 @@ export default function SubmissionDetailClient() {
     }
   }
 
-  function handleReplyClick() {
+  function requireAuth(action: PendingAction) {
     if (authed) {
-      setReplyText(submission?.reply?.comment ?? "");
-      setReplyError("");
-      setShowReplyModal(true);
+      if (action === "reply") openReplyModal();
+      else openDeleteModal();
     } else {
+      setPendingAction(action);
       setPassphraseInput("");
       setAuthError("");
       setShowPassphraseModal(true);
     }
+  }
+
+  function openReplyModal() {
+    setReplyText(submission?.reply?.comment ?? "");
+    setReplyError("");
+    setShowReplyModal(true);
+  }
+
+  function openDeleteModal() {
+    setDeleteError("");
+    setShowDeleteModal(true);
   }
 
   async function submitReply() {
@@ -131,6 +148,20 @@ export default function SubmissionDetailClient() {
       setReplyError("送信できませんでした。再度お試しください。");
     } finally {
       setReplySubmitting(false);
+    }
+  }
+
+  async function confirmDelete() {
+    setDeleteError("");
+    try {
+      const res = await fetch(`/api/v1/boxes/${id}/submissions/${subId}`, {
+        method: "DELETE",
+        headers: { "x-passphrase": passphrase },
+      });
+      if (!res.ok) throw new Error();
+      router.push(`/box/${id}`);
+    } catch {
+      setDeleteError("削除できませんでした。再度お試しください。");
     }
   }
 
@@ -234,14 +265,6 @@ export default function SubmissionDetailClient() {
 
         {/* アクション行 */}
         <div className="flex gap-2 mb-3">
-          <button
-            onClick={handleReplyClick}
-            className="flex items-center justify-center gap-1.5 flex-1 border border-border rounded-2xl py-3 text-sm font-medium text-text-secondary hover:text-text-primary hover:border-text-secondary transition-colors"
-          >
-            <MessageSquare size={14} />
-            {submission.reply ? "返信を編集" : "返信する"}
-          </button>
-
           <a
             href={`https://twitter.com/intent/tweet?text=${encodeURIComponent(
               `${submission.trackName} / ${submission.artistName}\n#おとぽすと`
@@ -250,13 +273,29 @@ export default function SubmissionDetailClient() {
             )}`}
             target="_blank"
             rel="noopener noreferrer"
-            className="flex items-center justify-center gap-2 flex-1 bg-[#000] hover:bg-[#111] text-white rounded-2xl py-3 text-sm font-semibold transition-colors"
+            className="flex items-center justify-center gap-2 flex-[2] bg-[#000] hover:bg-[#111] text-white rounded-2xl py-3 text-sm font-semibold transition-colors"
           >
             <svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor">
               <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.746l7.73-8.835L1.254 2.25H8.08l4.253 5.622 5.911-5.622Zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
             </svg>
-            シェアする
+            シェア
           </a>
+
+          <button
+            onClick={() => requireAuth("reply")}
+            className="flex items-center justify-center gap-1.5 flex-1 border border-border rounded-2xl py-3 text-sm font-medium text-text-secondary hover:text-text-primary hover:border-text-secondary transition-colors"
+          >
+            <MessageSquare size={14} />
+            返信
+          </button>
+
+          <button
+            onClick={() => requireAuth("delete")}
+            className="flex items-center justify-center gap-1.5 flex-1 border border-border rounded-2xl py-3 text-sm font-medium text-text-secondary hover:text-red-500 hover:border-red-300 transition-colors"
+          >
+            <Trash2 size={14} />
+            削除
+          </button>
         </div>
 
         {/* 回答 CTA */}
@@ -282,7 +321,7 @@ export default function SubmissionDetailClient() {
         <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center">
           <div
             className="absolute inset-0 bg-black/40"
-            onClick={() => { setShowPassphraseModal(false); setAuthError(""); setPassphraseInput(""); }}
+            onClick={() => { setShowPassphraseModal(false); setAuthError(""); setPassphraseInput(""); setPendingAction(null); }}
           />
           <div className="relative bg-surface rounded-t-3xl sm:rounded-2xl p-6 w-full max-w-sm shadow-2xl">
             <div className="text-center mb-5">
@@ -360,6 +399,35 @@ export default function SubmissionDetailClient() {
                 className="bg-primary hover:bg-primary-hover disabled:opacity-50 text-white font-semibold rounded-xl py-2.5 text-sm transition-colors"
               >
                 {replySubmitting ? "送信中..." : "返信する"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ── 削除確認モーダル ── */}
+      {showDeleteModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center px-4">
+          <div
+            className="absolute inset-0 bg-black/40"
+            onClick={() => { setShowDeleteModal(false); setDeleteError(""); }}
+          />
+          <div className="relative bg-surface rounded-2xl p-6 w-full max-w-xs shadow-2xl">
+            <h2 className="font-bold text-text-primary mb-1">投稿を削除しますか？</h2>
+            <p className="text-sm text-text-secondary mb-5">この操作は取り消せません。</p>
+            {deleteError && <p className="text-xs text-red-500 mb-3">{deleteError}</p>}
+            <div className="flex gap-2">
+              <button
+                onClick={() => { setShowDeleteModal(false); setDeleteError(""); }}
+                className="flex-1 border border-border rounded-xl py-2.5 text-sm font-medium text-text-secondary hover:bg-bg transition-colors"
+              >
+                キャンセル
+              </button>
+              <button
+                onClick={confirmDelete}
+                className="flex-1 bg-red-500 hover:bg-red-600 text-white rounded-xl py-2.5 text-sm font-semibold transition-colors"
+              >
+                削除する
               </button>
             </div>
           </div>
