@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import type { ItunesTrack } from "@/types";
+import { fetchWithJSONP } from "@/lib/itunesJsonp";
 
 type LookupMap = Record<string, ItunesTrack>;
 
@@ -30,13 +31,9 @@ export function useItunesLookup(trackIds: string[]) {
 
     Promise.all(
       chunks.map((chunk) =>
-        fetch(
+        fetchWithJSONP<{ results?: (ItunesTrack & { wrapperType?: string })[] }>(
           `https://itunes.apple.com/lookup?id=${chunk.join(",")}&entity=song&country=JP&lang=ja_jp`
         )
-          .then((r) => {
-            if (!r.ok) throw new Error();
-            return r.json();
-          })
           .then((json) => json.results ?? [])
           .catch(() => [])
       )
