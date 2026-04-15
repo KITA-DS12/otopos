@@ -70,7 +70,7 @@ export async function POST(
 
   // IPベースのレート制限: 1分間に5件まで
   const ip = req.headers.get("x-forwarded-for")?.split(",")[0].trim() ?? "unknown";
-  if (!checkRateLimit(`submission:${ip}`, { limit: 5, windowMs: 60_000 })) {
+  if (!await checkRateLimit(`submission:${ip}`)) {
     return NextResponse.json({ error: "リクエストが多すぎます。しばらくお待ちください。" }, { status: 429 });
   }
 

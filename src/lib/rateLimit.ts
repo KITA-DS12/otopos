@@ -1,24 +1,21 @@
-// シンプルなインメモリレート制限
-// サーバーレス環境では完全ではないが、単一インスタンス内での連打を防ぐ
+import { Ratelimit } from "@upstash/ratelimit";
+import { Redis } from "@upstash/redis";
 
-const map = new Map<string, { count: number; resetAt: number }>();
+// Upstash Redis を使ったレート制限
+// インスタンスをまたいで機能するためサーバーレス・複数インスタンス環境に対応
+const redis = new Redis({
+  url: process.env.UPSTASH_REDIS_REST_URL!,
+  token: process.env.UPSTASH_REDIS_REST_TOKEN!,
+});
 
-type Options = {
-  limit: number;   // 許可リクエスト数
-  windowMs: number; // ウィンドウ幅（ミリ秒）
-};
+// 1分間に5件まで（スライディングウィンドウ）
+const ratelimit = new Ratelimit({
+  redis,
+  limiter: Ratelimit.slidingWindow(5, "60 s"),
+  prefix: "otopost:submission",
+});
 
-export function checkRateLimit(key: string, { limit, windowMs }: Options): boolean {
-  const now = Date.now();
-  const entry = map.get(key);
-
-  if (!entry || now > entry.resetAt) {
-    map.set(key, { count: 1, resetAt: now + windowMs });
-    return true;
-  }
-
-  if (entry.count >= limit) return false;
-
-  entry.count++;
-  return true;
+export async function checkRateLimit(key: string): Promise<boolean> {
+  const { success } = await ratelimit.limit(key);
+  return success;
 }
