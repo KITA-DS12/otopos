@@ -135,7 +135,7 @@ export default function SubmissionDetailClient() {
         method: "PUT",
         headers: {
           "Content-Type": "application/json",
-          "x-passphrase": passphrase,
+          "x-passphrase": encodeURIComponent(passphrase),
         },
         body: JSON.stringify({ comment: replyText.trim() }),
       });
@@ -144,7 +144,8 @@ export default function SubmissionDetailClient() {
       setSubmission((prev) => prev ? { ...prev, reply: json.reply } : prev);
       setShowReplyModal(false);
       setReplyText("");
-    } catch {
+    } catch (e) {
+      console.error("[submitReply]", e);
       setReplyError("送信できませんでした。再度お試しください。");
     } finally {
       setReplySubmitting(false);

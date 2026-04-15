@@ -218,7 +218,7 @@ export default function BoxPageClient() {
         method: "PUT",
         headers: {
           "Content-Type": "application/json",
-          "x-passphrase": passphrase,
+          "x-passphrase": encodeURIComponent(passphrase),
         },
         body: JSON.stringify({ comment: replyText.trim() }),
       });
@@ -227,7 +227,8 @@ export default function BoxPageClient() {
       setSubmissions((prev) =>
         prev.map((s) => (s.id === subId ? { ...s, reply: json.reply } : s))
       );
-    } catch {
+    } catch (e) {
+      console.error("[submitReply]", e);
       setReplyError("送信できませんでした。再度お試しください。");
       setReplySubmitting(false);
       return;

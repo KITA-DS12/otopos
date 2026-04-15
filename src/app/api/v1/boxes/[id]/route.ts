@@ -29,10 +29,11 @@ export async function DELETE(
 ) {
   const { id } = await params;
 
-  const passphrase = req.headers.get("x-passphrase");
-  if (!passphrase) {
+  const raw = req.headers.get("x-passphrase");
+  if (!raw) {
     return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   }
+  const passphrase = decodeURIComponent(raw);
 
   const boxRef = adminDb.collection("boxes").doc(id);
   const boxDoc = await boxRef.get();

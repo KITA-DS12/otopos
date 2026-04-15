@@ -5,8 +5,9 @@ import type { StoredSubmission } from "@/types";
 
 // 管理者認証: Authorization ヘッダーに合言葉を含める
 async function verifyOwner(boxId: string, req: NextRequest): Promise<boolean> {
-  const passphrase = req.headers.get("x-passphrase");
-  if (!passphrase) return false;
+  const raw = req.headers.get("x-passphrase");
+  if (!raw) return false;
+  const passphrase = decodeURIComponent(raw);
 
   const boxDoc = await adminDb.collection("boxes").doc(boxId).get();
   if (!boxDoc.exists) return false;
