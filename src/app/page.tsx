@@ -35,6 +35,7 @@ export default function HomePage() {
   const [ownerName, setOwnerName] = useState("");
   const [title, setTitle] = useState("");
   const [passphrase, setPassphrase] = useState("");
+  const [passphraseConfirm, setPassphraseConfirm] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [myBoxes, setMyBoxes] = useState<SavedBox[]>([]);
@@ -50,6 +51,7 @@ export default function HomePage() {
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (passphrase.length < 8) return;
+    if (passphrase !== passphraseConfirm) return;
 
     setLoading(true);
     setError("");
@@ -156,6 +158,30 @@ export default function HomePage() {
               </div>
             </div>
 
+            <div>
+              <label className="block text-sm text-text-secondary mb-1">
+                合言葉（確認）<span className="text-primary ml-1">*</span>
+              </label>
+              <input
+                type="text"
+                value={passphraseConfirm}
+                onChange={(e) => setPassphraseConfirm(e.target.value)}
+                maxLength={100}
+                placeholder="もう一度入力"
+                autoComplete="off"
+                suppressHydrationWarning
+                required
+                className={`w-full border rounded-xl px-3 py-2.5 text-sm bg-bg placeholder:text-text-muted focus:outline-none transition-colors ${
+                  passphraseConfirm && passphrase !== passphraseConfirm
+                    ? "border-red-400 focus:border-red-400"
+                    : "border-border focus:border-primary"
+                }`}
+              />
+              {passphraseConfirm && passphrase !== passphraseConfirm && (
+                <p className="text-xs text-red-500 mt-1">合言葉が一致しません</p>
+              )}
+            </div>
+
             {error && (
               <div className="flex items-center gap-2 text-sm text-red-600 bg-red-50 rounded-xl px-3 py-2">
                 <AlertCircle size={14} />
@@ -165,7 +191,7 @@ export default function HomePage() {
 
             <button
               type="submit"
-              disabled={loading || !ownerName.trim() || !title.trim() || passphrase.length < 8}
+              disabled={loading || !ownerName.trim() || !title.trim() || passphrase.length < 8 || passphrase !== passphraseConfirm}
               className="flex items-center justify-center gap-1 bg-primary hover:bg-primary-hover disabled:opacity-50 text-white font-semibold rounded-xl py-2.5 text-sm transition-colors"
             >
               {loading ? "作成中..." : "箱をつくる"}
