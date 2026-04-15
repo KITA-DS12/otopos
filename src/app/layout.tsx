@@ -7,11 +7,24 @@ export const metadata: Metadata = {
     template: "%s | おとぽすと",
   },
   description: "音楽を、誰かへ届ける箱。",
+  metadataBase: new URL("https://otopost.app"),
   openGraph: {
+    type: "website",
+    url: "https://otopost.app",
     title: "おとぽすと",
     description: "音楽を、誰かへ届ける箱。",
     siteName: "おとぽすと",
   },
+  twitter: {
+    card: "summary_large_image",
+    title: "おとぽすと",
+    description: "音楽を、誰かへ届ける箱。",
+  },
+  icons: {
+    icon: "/logo.png",
+    apple: "/logo.png",
+  },
+  manifest: "/manifest.json",
 };
 
 export default function RootLayout({

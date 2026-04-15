@@ -1,0 +1,21 @@
+{
+  "name": "おとぽすと",
+  "short_name": "おとぽすと",
+  "description": "音楽を、誰かへ届ける箱。",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#faf9f7",
+  "theme_color": "#d94f3d",
+  "icons": [
+    {
+      "src": "/logo.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/logo.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

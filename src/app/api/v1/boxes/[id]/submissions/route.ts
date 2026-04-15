@@ -68,15 +68,29 @@ export async function POST(
 ) {
   const { id } = await params;
 
-  // IPベースのレート制限: 1分間に10件まで
+  // IPベースのレート制限: 1分間に5件まで
   const ip = req.headers.get("x-forwarded-for")?.split(",")[0].trim() ?? "unknown";
-  if (!checkRateLimit(`submission:${ip}`, { limit: 10, windowMs: 60_000 })) {
+  if (!checkRateLimit(`submission:${ip}`, { limit: 5, windowMs: 60_000 })) {
     return NextResponse.json({ error: "リクエストが多すぎます。しばらくお待ちください。" }, { status: 429 });
   }
 
-  const boxDoc = await adminDb.collection("boxes").doc(id).get();
+  const submissionsRef = adminDb.collection("boxes").doc(id).collection("submissions");
+
+  const [boxDoc, countSnap] = await Promise.all([
+    adminDb.collection("boxes").doc(id).get(),
+    submissionsRef.count().get(),
+  ]);
+
   if (!boxDoc.exists) {
     return NextResponse.json({ error: "Box not found" }, { status: 404 });
+  }
+
+  // 箱ごとの投稿上限: 500件
+  if (countSnap.data().count >= 500) {
+    return NextResponse.json(
+      { error: "この箱への投稿は上限に達しました。" },
+      { status: 422 }
+    );
   }
 
   const body = await req.json().catch(() => null);
@@ -88,15 +102,11 @@ export async function POST(
     );
   }
 
-  const ref = await adminDb
-    .collection("boxes")
-    .doc(id)
-    .collection("submissions")
-    .add({
-      ...parsed.data,
-      createdAt: new Date().toISOString(),
-      reply: null,
-    });
+  const ref = await submissionsRef.add({
+    ...parsed.data,
+    createdAt: new Date().toISOString(),
+    reply: null,
+  });
 
   return NextResponse.json({ id: ref.id }, { status: 201 });
 }
