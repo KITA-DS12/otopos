@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowLeft, Music, Twitter } from "lucide-react";
+import { ArrowLeft, Music } from "lucide-react";
 import Header from "@/components/Header";
 import LoadingSpinner from "@/components/LoadingSpinner";
 import AppleMusicEmbed from "@/components/AppleMusicEmbed";
@@ -160,9 +160,11 @@ export default function SubmissionDetailClient() {
             )}`}
             target="_blank"
             rel="noopener noreferrer"
-            className="flex items-center justify-center gap-2 w-full border border-border rounded-2xl py-3 text-sm font-medium text-text-secondary hover:text-text-primary hover:border-text-primary transition-colors mb-3"
+            className="flex items-center justify-center gap-2 w-full bg-[#000] hover:bg-[#111] text-white rounded-2xl py-3 text-sm font-semibold transition-colors mb-3"
           >
-            <Twitter size={15} />
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor">
+              <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.746l7.73-8.835L1.254 2.25H8.08l4.253 5.622 5.911-5.622Zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+            </svg>
             Xでシェアする
           </a>
         )}
