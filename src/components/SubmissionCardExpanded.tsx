@@ -31,7 +31,7 @@ export default function SubmissionCardExpanded({ submission, track, boxId, owner
         <div className="flex justify-end mb-1">
           <p className="text-[11px] text-text-muted">{formatDate(submission.createdAt)}</p>
         </div>
-        <div className="flex gap-3 items-center">
+        <div className="flex gap-3 items-start">
           <div className="shrink-0 w-16 h-16 rounded-xl overflow-hidden bg-border">
             {artworkUrl ? (
               <Image
