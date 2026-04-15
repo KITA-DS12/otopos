@@ -90,7 +90,7 @@ export default function Image() {
         >
           <p
             style={{
-              fontSize: "64px",
+              fontSize: "56px",
               fontWeight: 700,
               color: "#1c1917",
               lineHeight: 1.4,
