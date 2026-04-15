@@ -10,9 +10,11 @@ export const contentType = "image/png";
 export const revalidate = 86400;
 
 function loadFont(): ArrayBuffer {
-  // Satori は TTF/OTF のみ対応。public/fonts に同梱したフォントを直接読む。
-  const fontPath = path.join(process.cwd(), "public/fonts/NotoSansJP-Bold.ttf");
+  // Satori は TTF/OTF のみ対応（woff2/woff/EOT 不可）。
+  // 静的ウェイトの OTF を public/fonts に同梱し fs.readFileSync で直接読む。
+  const fontPath = path.join(process.cwd(), "public/fonts/NotoSansJP-Bold.otf");
   const buffer = fs.readFileSync(fontPath);
+  // Node.js Buffer のバイトオフセットを考慮して正確な ArrayBuffer スライスを返す
   return buffer.buffer.slice(buffer.byteOffset, buffer.byteOffset + buffer.byteLength) as ArrayBuffer;
 }
 
