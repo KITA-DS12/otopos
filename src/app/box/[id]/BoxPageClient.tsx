@@ -23,7 +23,8 @@ function buildXShareUrl(text: string, url: string) {
 
 type PendingAction =
   | { type: "reply"; subId: string }
-  | { type: "delete"; subId: string };
+  | { type: "delete"; subId: string }
+  | { type: "deleteBox" };
 
 export default function BoxPageClient() {
   const { id } = useParams<{ id: string }>();
@@ -52,9 +53,14 @@ export default function BoxPageClient() {
   const [replyError, setReplyError] = useState("");
   const [replySubmitting, setReplySubmitting] = useState(false);
 
-  // 削除確認モーダル
+  // 投稿削除確認モーダル
   const [deleteTarget, setDeleteTarget] = useState<string | null>(null);
   const [deleteError, setDeleteError] = useState("");
+
+  // 箱削除確認モーダル
+  const [deleteBoxConfirm, setDeleteBoxConfirm] = useState(false);
+  const [deleteBoxError, setDeleteBoxError] = useState("");
+  const [deleteBoxLoading, setDeleteBoxLoading] = useState(false);
 
   // 返信後 X シェアモーダル
   const [xShareUrl, setXShareUrl] = useState<string | null>(null);
@@ -110,6 +116,8 @@ export default function BoxPageClient() {
       if (sub) openReply(sub);
     } else if (pendingAction.type === "delete") {
       setDeleteTarget(pendingAction.subId);
+    } else if (pendingAction.type === "deleteBox") {
+      setDeleteBoxConfirm(true);
     }
     setPendingAction(null);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -139,12 +147,38 @@ export default function BoxPageClient() {
       if (action.type === "reply") {
         const sub = submissions.find((s) => s.id === action.subId);
         if (sub) openReply(sub);
-      } else {
+      } else if (action.type === "delete") {
         setDeleteTarget(action.subId);
         setDeleteError("");
+      } else if (action.type === "deleteBox") {
+        setDeleteBoxConfirm(true);
+        setDeleteBoxError("");
       }
     } else {
       setPendingAction(action);
+    }
+  }
+
+  async function confirmDeleteBox() {
+    setDeleteBoxLoading(true);
+    setDeleteBoxError("");
+    try {
+      const res = await fetch(`/api/v1/boxes/${id}`, {
+        method: "DELETE",
+        headers: { "x-passphrase": passphrase },
+      });
+      if (!res.ok) throw new Error();
+      // ローカルストレージの「最近作った箱」から除去
+      const MY_BOXES_KEY = "otopost_my_boxes";
+      const saved = JSON.parse(localStorage.getItem(MY_BOXES_KEY) ?? "[]");
+      localStorage.setItem(
+        MY_BOXES_KEY,
+        JSON.stringify(saved.filter((b: { id: string }) => b.id !== id))
+      );
+      window.location.href = "/";
+    } catch {
+      setDeleteBoxError("削除できませんでした。再度お試しください。");
+      setDeleteBoxLoading(false);
     }
   }
 
@@ -400,6 +434,16 @@ export default function BoxPageClient() {
         )}
       </main>
 
+      {/* 箱を削除する（オーナー向け） */}
+      <div className="max-w-2xl mx-auto w-full px-4 pb-4 flex justify-center">
+        <button
+          onClick={() => handleActionClick({ type: "deleteBox" })}
+          className="text-xs text-text-muted hover:text-red-500 transition-colors py-2"
+        >
+          この箱を削除する
+        </button>
+      </div>
+
       <Footer />
 
       {/* FAB: CTAが見えなくなったら表示 */}
@@ -416,6 +460,40 @@ export default function BoxPageClient() {
           曲を届ける
         </Link>
       </div>
+
+      {/* ── 箱削除確認モーダル ── */}
+      {deleteBoxConfirm && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center px-4">
+          <div
+            className="absolute inset-0 bg-black/40"
+            onClick={() => { setDeleteBoxConfirm(false); setDeleteBoxError(""); }}
+          />
+          <div className="relative bg-surface rounded-2xl p-6 w-full max-w-xs shadow-2xl">
+            <h2 className="font-bold text-text-primary mb-1">箱を削除しますか？</h2>
+            <p className="text-sm text-text-secondary mb-5">
+              届いた曲もすべて削除されます。この操作は取り消せません。
+            </p>
+            {deleteBoxError && (
+              <p className="text-xs text-red-500 mb-3">{deleteBoxError}</p>
+            )}
+            <div className="flex gap-2">
+              <button
+                onClick={() => { setDeleteBoxConfirm(false); setDeleteBoxError(""); }}
+                className="flex-1 border border-border rounded-xl py-2.5 text-sm font-medium text-text-secondary hover:bg-bg transition-colors"
+              >
+                キャンセル
+              </button>
+              <button
+                onClick={confirmDeleteBox}
+                disabled={deleteBoxLoading}
+                className="flex-1 bg-red-500 hover:bg-red-600 disabled:opacity-50 text-white rounded-xl py-2.5 text-sm font-semibold transition-colors"
+              >
+                {deleteBoxLoading ? "削除中..." : "削除する"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* ── 合言葉モーダル ── */}
       {pendingAction && !authed && (
