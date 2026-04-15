@@ -74,13 +74,6 @@ export default function TermsPage() {
           </section>
 
           <section>
-            <h2 className="font-semibold mb-2">準拠法・管轄裁判所</h2>
-            <p className="text-text-secondary">
-              本規約の準拠法は日本法とします。本サービスに関して運営者と利用者との間で紛争が生じた場合は、運営者所在地を管轄する裁判所を第一審の管轄裁判所とします。
-            </p>
-          </section>
-
-          <section>
             <h2 className="font-semibold mb-2">お問い合わせ</h2>
             <p className="text-text-secondary">
               本規約に関するお問い合わせは{" "}
