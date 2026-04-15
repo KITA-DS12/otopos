@@ -30,8 +30,13 @@ export default function PostPage() {
   const [searchError, setSearchError] = useState(false);
   const searchInputRef = useRef<HTMLInputElement>(null);
 
+  const [boxNotFound, setBoxNotFound] = useState(false);
+
   useEffect(() => {
-    fetch(`/api/v1/boxes/${id}`).then((r) => r.json()).then(setBox);
+    fetch(`/api/v1/boxes/${id}`).then(async (r) => {
+      if (!r.ok) { setBoxNotFound(true); return; }
+      setBox(await r.json());
+    });
     const saved = localStorage.getItem(NICKNAME_KEY);
     if (saved) setNickname(saved);
   }, [id]);
@@ -112,6 +117,24 @@ export default function PostPage() {
     } finally {
       setSubmitting(false);
     }
+  }
+
+  if (boxNotFound) {
+    return (
+      <div className="min-h-screen flex flex-col">
+        <Header />
+        <main className="flex-1 flex flex-col items-center justify-center px-4 text-center">
+          <p className="text-text-primary font-semibold mb-1">この箱は存在しません</p>
+          <p className="text-sm text-text-muted mb-6">削除されたか、URLが間違っている可能性があります。</p>
+          <Link
+            href="/"
+            className="bg-primary hover:bg-primary-hover text-white font-semibold rounded-xl px-6 py-2.5 text-sm transition-colors"
+          >
+            トップへ戻る
+          </Link>
+        </main>
+      </div>
+    );
   }
 
   return (
