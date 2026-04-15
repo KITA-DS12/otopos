@@ -1,7 +1,7 @@
 // iTunes Search API は fetch() だと CORS エラーになるため JSONP で呼び出す。
 // script タグは same-origin 制約を受けないため、CORS ヘッダーが不要。
 
-const DEFAULT_TIMEOUT = 10000;
+const DEFAULT_TIMEOUT = 15000;
 
 export class ITunesAPIError extends Error {
   constructor(message: string) {
