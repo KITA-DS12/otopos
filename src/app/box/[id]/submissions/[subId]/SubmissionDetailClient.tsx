@@ -148,13 +148,12 @@ export default function SubmissionDetailClient() {
       setShowReplyModal(false);
       setReplyText("");
 
-      const SUFFIX = "\n#おとぽすと";
-      const PREFIX = `「${submission.trackName}」を届けてもらいました！\n\n`;
+      const SUFFIX = `\n\n「${submission.trackName} / ${submission.artistName}」\n#おとぽすと`;
       const URL_CHARS = 23;
-      const budget = 280 - URL_CHARS - PREFIX.length - SUFFIX.length - 1;
+      const budget = 280 - URL_CHARS - SUFFIX.length - 1;
       const replyComment = replyText.trim();
       const truncated = replyComment.length <= budget ? replyComment : replyComment.slice(0, budget - 1) + "…";
-      const xText = `${PREFIX}${truncated}${SUFFIX}`;
+      const xText = `${truncated}${SUFFIX}`;
       const detailUrl = typeof window !== "undefined" ? window.location.href : "";
       setXShareUrl(`https://twitter.com/intent/tweet?text=${encodeURIComponent(xText)}&url=${encodeURIComponent(detailUrl)}`);
     } catch (e) {

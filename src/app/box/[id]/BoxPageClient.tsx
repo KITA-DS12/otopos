@@ -242,13 +242,13 @@ export default function BoxPageClient() {
         ? `${window.location.origin}/box/${id}/submissions/${subId}`
         : "";
 
-    const SUFFIX = "\n#おとぽすと";
-    const PREFIX = `「${trackName}」を届けてもらいました！\n\n`;
+    const artistName = replyTarget.artistName;
+    const SUFFIX = `\n\n「${trackName} / ${artistName}」\n#おとぽすと`;
     const URL_CHARS = 23;
-    const budget = 280 - URL_CHARS - PREFIX.length - SUFFIX.length - 1;
+    const budget = 280 - URL_CHARS - SUFFIX.length - 1;
     const reply = replyText.trim();
     const truncatedReply = reply.length <= budget ? reply : reply.slice(0, budget - 1) + "…";
-    const xText = `${PREFIX}${truncatedReply}${SUFFIX}`;
+    const xText = `${truncatedReply}${SUFFIX}`;
     setXShareUrl(
       `https://twitter.com/intent/tweet?text=${encodeURIComponent(xText)}&url=${encodeURIComponent(detailUrl)}`
     );
