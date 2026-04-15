@@ -99,7 +99,7 @@ export default function HomePage() {
           {[
             { step: "1", label: "箱をつくる", sub: "お題を設定" },
             { step: "2", label: "シェアする", sub: "SNSで拡散" },
-            { step: "3", label: "曲が集まる", sub: "登録不要で届く" },
+            { step: "3", label: "曲が集まる", sub: "誰でも気軽に" },
           ].map(({ step, label, sub }, i, arr) => (
             <div key={step} className="flex items-center gap-2 flex-1">
               <div className="flex flex-col items-center flex-1">
