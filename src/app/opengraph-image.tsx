@@ -93,12 +93,11 @@ export default function Image() {
               fontSize: "56px",
               fontWeight: 700,
               color: "#1c1917",
-              lineHeight: 1.5,
+              lineHeight: 1.4,
               margin: 0,
-              whiteSpace: "pre-line",
             }}
           >
-            {"お題を投げると、\nおすすめの曲が集まる。"}
+            お題を投げると、おすすめの曲が集まる。
           </p>
           <p
             style={{
