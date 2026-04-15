@@ -11,6 +11,7 @@ import SubmissionCard from "@/components/SubmissionCard";
 import SubmissionCardExpanded from "@/components/SubmissionCardExpanded";
 import { useItunesLookup } from "@/hooks/useItunesLookup";
 import { usePassphrase } from "@/hooks/usePassphrase";
+import Footer from "@/components/Footer";
 import type { Box, StoredSubmission } from "@/types";
 import { DEFAULT_BOX_TITLE } from "@/lib/constants";
 
@@ -398,6 +399,8 @@ export default function BoxPageClient() {
           </div>
         )}
       </main>
+
+      <Footer />
 
       {/* FAB: CTAが見えなくなったら表示 */}
       <div

@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { ChevronRight, AlertCircle, ChevronLeft } from "lucide-react";
 import Link from "next/link";
 import Header from "@/components/Header";
+import Footer from "@/components/Footer";
 
 const OWNER_NAME_KEY = "otopost_owner_name";
 const MY_BOXES_KEY = "otopost_my_boxes";
@@ -243,6 +244,7 @@ export default function HomePage() {
           </div>
         )}
       </main>
+      <Footer />
     </div>
   );
 }
