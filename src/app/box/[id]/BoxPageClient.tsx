@@ -339,8 +339,8 @@ export default function BoxPageClient() {
               <Music size={18} />
             </div>
             <div className="text-left">
-              <p className="font-bold text-base leading-snug">回答する</p>
-              <p className="text-xs text-white/75 mt-0.5">あなたのおすすめ曲を教えよう</p>
+              <p className="font-bold text-base leading-snug">曲を投稿する</p>
+              <p className="text-xs text-white/75 mt-0.5">あなたのおすすめの曲を届けよう</p>
             </div>
           </div>
           <ChevronRight size={18} className="shrink-0 opacity-70 group-hover:translate-x-0.5 transition-transform" />
@@ -465,7 +465,7 @@ export default function BoxPageClient() {
           onClick={() => handleActionClick({ type: "deleteBox" })}
           className="text-xs text-text-muted hover:text-red-500 transition-colors py-2"
         >
-          この箱を削除する
+          このお題を削除する
         </button>
       </div>
 
@@ -482,7 +482,7 @@ export default function BoxPageClient() {
           className="flex items-center gap-2 bg-primary hover:bg-primary-hover text-white font-semibold rounded-full px-5 py-3 shadow-lg transition-colors"
         >
           <Music size={16} />
-          回答する
+          曲を投稿する
         </Link>
       </div>
 
@@ -494,7 +494,7 @@ export default function BoxPageClient() {
             onClick={() => { setDeleteBoxConfirm(false); setDeleteBoxError(""); }}
           />
           <div className="relative bg-surface rounded-2xl p-6 w-full max-w-xs shadow-2xl">
-            <h2 className="font-bold text-text-primary mb-1">箱を削除しますか？</h2>
+            <h2 className="font-bold text-text-primary mb-1">お題を削除しますか？</h2>
             <p className="text-sm text-text-secondary mb-5">
               届いた曲もすべて削除されます。この操作は取り消せません。
             </p>

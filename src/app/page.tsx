@@ -95,7 +95,7 @@ export default function HomePage() {
         {/* 使い方 */}
         <div className="w-full max-w-md flex justify-between gap-2 mb-10 px-2">
           {[
-            { step: "1", label: "箱をつくる", sub: "お題を設定" },
+            { step: "1", label: "お題をつくる", sub: "お題を設定" },
             { step: "2", label: "シェアする", sub: "SNSで拡散" },
             { step: "3", label: "曲が集まる", sub: "おすすめが届く" },
           ].map(({ step, label, sub }, i, arr) => (
@@ -116,7 +116,7 @@ export default function HomePage() {
 
         {/* フォーム */}
         <div className="w-full max-w-md bg-surface border border-border rounded-2xl p-6 mb-10">
-          <h2 className="font-semibold text-text-primary mb-5">箱をつくる</h2>
+          <h2 className="font-semibold text-text-primary mb-5">お題をつくる</h2>
           <form onSubmit={handleSubmit} className="flex flex-col gap-4">
             <div>
               <label className="block text-sm text-text-secondary mb-1">
@@ -191,7 +191,7 @@ export default function HomePage() {
               disabled={loading || !ownerName.trim() || !title.trim() || passphrase.length < 8}
               className="flex items-center justify-center gap-1 bg-primary hover:bg-primary-hover disabled:opacity-50 text-white font-semibold rounded-xl py-2.5 text-sm transition-colors"
             >
-              {loading ? "作成中..." : "箱をつくる"}
+              {loading ? "作成中..." : "お題をつくる"}
               {!loading && <ChevronRight size={16} />}
             </button>
           </form>

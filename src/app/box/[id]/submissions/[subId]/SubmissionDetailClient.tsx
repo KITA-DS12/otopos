@@ -196,7 +196,7 @@ export default function SubmissionDetailClient() {
           className="inline-flex items-center gap-1 text-sm text-text-secondary hover:text-text-primary mb-4 transition-colors"
         >
           <ArrowLeft size={14} />
-          箱に戻る
+          お題ページに戻る
         </Link>
 
         {/* お題カード */}
@@ -311,8 +311,8 @@ export default function SubmissionDetailClient() {
               <Music size={18} />
             </div>
             <div className="text-left">
-              <p className="font-bold text-base leading-snug">あなたも回答する</p>
-              <p className="text-xs text-white/75 mt-0.5">あなたのおすすめ曲を教えよう</p>
+              <p className="font-bold text-base leading-snug">あなたも曲を投稿する</p>
+              <p className="text-xs text-white/75 mt-0.5">あなたのおすすめの曲を届けよう</p>
             </div>
           </div>
           <ArrowLeft size={18} className="shrink-0 opacity-70 rotate-180 group-hover:translate-x-0.5 transition-transform" />

@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import bcrypt from "bcryptjs";
 import { adminDb } from "@/lib/firestore";
+import type { StoredSubmission } from "@/types";
 
 // 管理者認証: Authorization ヘッダーに合言葉を含める
 async function verifyOwner(boxId: string, req: NextRequest): Promise<boolean> {
@@ -11,6 +12,39 @@ async function verifyOwner(boxId: string, req: NextRequest): Promise<boolean> {
   if (!boxDoc.exists) return false;
 
   return bcrypt.compare(passphrase, boxDoc.data()!.passphraseHash);
+}
+
+export async function GET(
+  _req: NextRequest,
+  { params }: { params: Promise<{ id: string; subId: string }> }
+) {
+  const { id, subId } = await params;
+
+  const doc = await adminDb
+    .collection("boxes")
+    .doc(id)
+    .collection("submissions")
+    .doc(subId)
+    .get();
+
+  if (!doc.exists) {
+    return NextResponse.json({ error: "Submission not found" }, { status: 404 });
+  }
+
+  const data = doc.data()!;
+  const submission: StoredSubmission = {
+    id: doc.id,
+    boxId: id,
+    trackId: data.trackId,
+    trackName: data.trackName,
+    artistName: data.artistName,
+    comment: data.comment,
+    nickname: data.nickname,
+    createdAt: data.createdAt,
+    reply: data.reply ?? null,
+  };
+
+  return NextResponse.json(submission);
 }
 
 export async function DELETE(

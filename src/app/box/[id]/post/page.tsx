@@ -147,7 +147,7 @@ export default function PostPage() {
           className="inline-flex items-center gap-1 text-sm text-text-secondary hover:text-text-primary mb-4 transition-colors"
         >
           <ArrowLeft size={14} />
-          箱に戻る
+          お題ページに戻る
         </Link>
 
         <div className="mb-6">
@@ -162,7 +162,7 @@ export default function PostPage() {
         </div>
 
         <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-          <h1 className="font-bold text-text-primary">回答する</h1>
+          <h1 className="font-bold text-text-primary">曲を投稿する</h1>
 
           {/* 曲選択エリア */}
           {selected ? (
