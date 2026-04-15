@@ -33,6 +33,8 @@ export default function BoxPageClient() {
 
   const [box, setBox] = useState<Box | null>(null);
   const [submissions, setSubmissions] = useState<StoredSubmission[]>([]);
+  const [nextCursor, setNextCursor] = useState<string | null>(null);
+  const [loadingMore, setLoadingMore] = useState(false);
   const [loading, setLoading] = useState(true);
   const [copied, setCopied] = useState(false);
   const [viewMode, setViewMode] = useState<"list" | "card">("card");
@@ -86,9 +88,23 @@ export default function BoxPageClient() {
     ]).then(([boxData, subData]) => {
       setBox(boxData);
       setSubmissions(subData.submissions ?? []);
+      setNextCursor(subData.nextCursor ?? null);
       setLoading(false);
     });
   }, [id]);
+
+  async function loadMore() {
+    if (!nextCursor || loadingMore) return;
+    setLoadingMore(true);
+    try {
+      const res = await fetch(`/api/v1/boxes/${id}/submissions?cursor=${nextCursor}`);
+      const data = await res.json();
+      setSubmissions((prev) => [...prev, ...(data.submissions ?? [])]);
+      setNextCursor(data.nextCursor ?? null);
+    } finally {
+      setLoadingMore(false);
+    }
+  }
 
   // CTAが画面外に出たらFABを表示
   useEffect(() => {
@@ -430,6 +446,16 @@ export default function BoxPageClient() {
                     onDeleteClick={() => handleActionClick({ type: "delete", subId: sub.id })}
                   />
                 ))}
+            {/* もっと見る */}
+            {nextCursor && (
+              <button
+                onClick={loadMore}
+                disabled={loadingMore}
+                className="w-full py-3 text-sm text-text-secondary hover:text-text-primary border border-border rounded-2xl hover:border-primary/40 transition-colors disabled:opacity-50"
+              >
+                {loadingMore ? "読み込み中..." : "もっと見る"}
+              </button>
+            )}
           </div>
         )}
       </main>

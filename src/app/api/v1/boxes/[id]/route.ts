@@ -46,13 +46,17 @@ export async function DELETE(
   }
 
   // submissions サブコレクションを全件削除してから箱を削除
+  // Firestore batch は500オペレーション上限のため499件ずつ分割
   const submissions = await boxRef.collection("submissions").listDocuments();
-  const batch = adminDb.batch();
-  for (const ref of submissions) {
-    batch.delete(ref);
+  const BATCH_SIZE = 499;
+  for (let i = 0; i < submissions.length; i += BATCH_SIZE) {
+    const batch = adminDb.batch();
+    for (const ref of submissions.slice(i, i + BATCH_SIZE)) {
+      batch.delete(ref);
+    }
+    await batch.commit();
   }
-  batch.delete(boxRef);
-  await batch.commit();
+  await boxRef.delete();
 
   return new NextResponse(null, { status: 204 });
 }

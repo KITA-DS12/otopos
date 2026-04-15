@@ -4,8 +4,10 @@ import { createSubmissionSchema } from "@/schemas";
 import { checkRateLimit } from "@/lib/rateLimit";
 import type { StoredSubmission } from "@/types";
 
+const PAGE_LIMIT = 50;
+
 export async function GET(
-  _req: NextRequest,
+  req: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
   const { id } = await params;
@@ -15,14 +17,32 @@ export async function GET(
     return NextResponse.json({ error: "Box not found" }, { status: 404 });
   }
 
-  const snapshot = await adminDb
+  const cursor = req.nextUrl.searchParams.get("cursor");
+
+  let query = adminDb
     .collection("boxes")
     .doc(id)
     .collection("submissions")
     .orderBy("createdAt", "desc")
-    .get();
+    .limit(PAGE_LIMIT + 1); // 1件多く取得して次ページ有無を判定
 
-  const submissions: StoredSubmission[] = snapshot.docs.map((doc) => {
+  if (cursor) {
+    const cursorDoc = await adminDb
+      .collection("boxes")
+      .doc(id)
+      .collection("submissions")
+      .doc(cursor)
+      .get();
+    if (cursorDoc.exists) {
+      query = query.startAfter(cursorDoc);
+    }
+  }
+
+  const snapshot = await query.get();
+  const hasMore = snapshot.docs.length > PAGE_LIMIT;
+  const docs = hasMore ? snapshot.docs.slice(0, PAGE_LIMIT) : snapshot.docs;
+
+  const submissions: StoredSubmission[] = docs.map((doc) => {
     const data = doc.data();
     return {
       id: doc.id,
@@ -37,7 +57,9 @@ export async function GET(
     };
   });
 
-  return NextResponse.json({ submissions });
+  const nextCursor = hasMore ? docs[docs.length - 1].id : null;
+
+  return NextResponse.json({ submissions, nextCursor });
 }
 
 export async function POST(

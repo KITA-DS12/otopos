@@ -5,7 +5,18 @@ import type { ItunesTrack } from "@/types";
 
 type LookupMap = Record<string, ItunesTrack>;
 
+const CHUNK_SIZE = 200;
+
+function chunkArray<T>(arr: T[], size: number): T[][] {
+  const chunks: T[][] = [];
+  for (let i = 0; i < arr.length; i += size) {
+    chunks.push(arr.slice(i, i + size));
+  }
+  return chunks;
+}
+
 // trackId の配列をまとめて iTunes Lookup API でブラウザから直接取得し Map で返す
+// 200件超の場合はチャンク分割して複数リクエストを並列実行
 export function useItunesLookup(trackIds: string[]) {
   const [data, setData] = useState<LookupMap>({});
   const [loading, setLoading] = useState(false);
@@ -15,24 +26,31 @@ export function useItunesLookup(trackIds: string[]) {
     if (unique.length === 0) return;
 
     setLoading(true);
-    fetch(
-      `https://itunes.apple.com/lookup?id=${unique.join(",")}&entity=song&country=JP&lang=ja_jp`
+    const chunks = chunkArray(unique, CHUNK_SIZE);
+
+    Promise.all(
+      chunks.map((chunk) =>
+        fetch(
+          `https://itunes.apple.com/lookup?id=${chunk.join(",")}&entity=song&country=JP&lang=ja_jp`
+        )
+          .then((r) => {
+            if (!r.ok) throw new Error();
+            return r.json();
+          })
+          .then((json) => json.results ?? [])
+          .catch(() => [])
+      )
     )
-      .then((r) => {
-        if (!r.ok) throw new Error();
-        return r.json();
-      })
-      .then((json) => {
+      .then((results) => {
         const map: LookupMap = {};
-        for (const item of json.results ?? []) {
-          if (item.wrapperType === "track") {
-            map[String(item.trackId)] = item as ItunesTrack;
+        for (const items of results) {
+          for (const item of items) {
+            if (item.wrapperType === "track") {
+              map[String(item.trackId)] = item as ItunesTrack;
+            }
           }
         }
         setData(map);
-      })
-      .catch(() => {
-        // 失敗時はアートワークなしで表示を続ける（ローディングは解除）
       })
       .finally(() => setLoading(false));
   // eslint-disable-next-line react-hooks/exhaustive-deps
