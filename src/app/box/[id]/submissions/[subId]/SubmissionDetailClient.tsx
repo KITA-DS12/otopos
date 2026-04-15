@@ -49,6 +49,9 @@ export default function SubmissionDetailClient() {
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [deleteError, setDeleteError] = useState("");
 
+  // 返信後 X シェアモーダル
+  const [xShareUrl, setXShareUrl] = useState<string | null>(null);
+
   useEffect(() => {
     Promise.all([
       fetch(`/api/v1/boxes/${id}`).then((r) => r.json()),
@@ -144,6 +147,16 @@ export default function SubmissionDetailClient() {
       setSubmission((prev) => prev ? { ...prev, reply: json.reply } : prev);
       setShowReplyModal(false);
       setReplyText("");
+
+      const SUFFIX = "\n#おとぽすと";
+      const PREFIX = `「${submission.trackName}」を届けてもらいました！\n\n`;
+      const URL_CHARS = 23;
+      const budget = 280 - URL_CHARS - PREFIX.length - SUFFIX.length - 1;
+      const replyComment = replyText.trim();
+      const truncated = replyComment.length <= budget ? replyComment : replyComment.slice(0, budget - 1) + "…";
+      const xText = `${PREFIX}${truncated}${SUFFIX}`;
+      const detailUrl = typeof window !== "undefined" ? window.location.href : "";
+      setXShareUrl(`https://twitter.com/intent/tweet?text=${encodeURIComponent(xText)}&url=${encodeURIComponent(detailUrl)}`);
     } catch (e) {
       console.error("[submitReply]", e);
       setReplyError("送信できませんでした。再度お試しください。");
@@ -403,6 +416,43 @@ export default function SubmissionDetailClient() {
                 className="bg-primary hover:bg-primary-hover disabled:opacity-50 text-white font-semibold rounded-xl py-2.5 text-sm transition-colors"
               >
                 {replySubmitting ? "送信中..." : "返信する"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ── 返信後 X シェアモーダル ── */}
+      {xShareUrl && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center px-4">
+          <div
+            className="absolute inset-0 bg-black/40"
+            onClick={() => setXShareUrl(null)}
+          />
+          <div className="relative bg-surface rounded-2xl p-6 w-full max-w-xs shadow-2xl">
+            <button
+              onClick={() => setXShareUrl(null)}
+              className="absolute top-4 right-4 p-1 rounded-lg text-text-muted hover:text-text-primary hover:bg-bg transition-colors"
+            >
+              <X size={16} />
+            </button>
+            <h2 className="font-bold text-text-primary mb-1">返信しました！</h2>
+            <p className="text-sm text-text-secondary mb-5">返信内容をXでシェアできます。</p>
+            <div className="flex flex-col gap-2">
+              <a
+                href={xShareUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => setXShareUrl(null)}
+                className="block text-center bg-[#000] hover:bg-[#111] text-white rounded-xl py-2.5 text-sm font-semibold transition-colors"
+              >
+                Xでシェアする
+              </a>
+              <button
+                onClick={() => setXShareUrl(null)}
+                className="text-sm text-text-muted hover:text-text-primary py-1.5 transition-colors"
+              >
+                スキップ
               </button>
             </div>
           </div>
