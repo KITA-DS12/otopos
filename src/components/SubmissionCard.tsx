@@ -106,23 +106,28 @@ export default function SubmissionCard({ submission, track, boxId, ownerName, on
           )}
         </div>
 
-        {/* 右: Apple Music バッジ */}
-        {track?.trackViewUrl && (
-          <a
-            href={track.trackViewUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="shrink-0 w-7 h-7 rounded-lg overflow-hidden transition-opacity hover:opacity-80"
-            aria-label="Listen on Apple Music"
-          >
-            <Image
-              src="/apple-music-icon.svg"
-              alt="Apple Music"
-              width={28}
-              height={28}
-              className="w-full h-full"
-            />
-          </a>
+        {/* 右: iTunes attribution + Apple Music バッジ */}
+        {track && (
+          <div className="flex items-center gap-2">
+            <span className="text-[10px] text-text-muted">provided courtesy of iTunes</span>
+            {track.trackViewUrl && (
+              <a
+                href={track.trackViewUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="shrink-0 w-7 h-7 rounded-lg overflow-hidden transition-opacity hover:opacity-80"
+                aria-label="Listen on Apple Music"
+              >
+                <Image
+                  src="/apple-music-icon.svg"
+                  alt="Apple Music"
+                  width={28}
+                  height={28}
+                  className="w-full h-full"
+                />
+              </a>
+            )}
+          </div>
         )}
       </div>
     </div>

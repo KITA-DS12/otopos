@@ -245,9 +245,12 @@ export default function SubmissionDetailClient() {
                 </p>
               </div>
             )}
-            <p className="text-xs text-text-muted text-right">
-              by {submission.nickname} · {formatDate(submission.createdAt)}
-            </p>
+            <div className="flex items-center justify-between mt-1">
+              <p className="text-[10px] text-text-muted">provided courtesy of iTunes</p>
+              <p className="text-xs text-text-muted">
+                by {submission.nickname} · {formatDate(submission.createdAt)}
+              </p>
+            </div>
           </div>
 
           {/* オーナーの返信 */}
