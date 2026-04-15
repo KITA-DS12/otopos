@@ -30,13 +30,25 @@ export function useItunesLookup(trackIds: string[]) {
     const chunks = chunkArray(unique, CHUNK_SIZE);
 
     Promise.all(
-      chunks.map((chunk) =>
-        fetchWithJSONP<{ results?: (ItunesTrack & { wrapperType?: string })[] }>(
-          `https://itunes.apple.com/lookup?id=${chunk.join(",")}&entity=song&country=JP&lang=ja_jp`
-        )
-          .then((json) => json.results ?? [])
-          .catch(() => [])
-      )
+      chunks.map(async (chunk) => {
+        const ids = chunk.join(",");
+        try {
+          const json = await fetchWithJSONP<{ results?: (ItunesTrack & { wrapperType?: string })[] }>(
+            `https://itunes.apple.com/lookup?id=${ids}&entity=song&country=JP&lang=ja_jp`
+          );
+          return json.results ?? [];
+        } catch {
+          // JSONP 失敗時はサーバーサイドプロキシ経由で再試行
+          try {
+            const res = await fetch(`/api/v1/itunes/lookup?id=${encodeURIComponent(ids)}`);
+            if (!res.ok) return [];
+            const json: { results?: (ItunesTrack & { wrapperType?: string })[] } = await res.json();
+            return json.results ?? [];
+          } catch {
+            return [];
+          }
+        }
+      })
     )
       .then((results) => {
         const map: LookupMap = {};

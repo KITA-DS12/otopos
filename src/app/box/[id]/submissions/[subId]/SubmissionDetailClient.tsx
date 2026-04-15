@@ -64,10 +64,23 @@ export default function SubmissionDetailClient() {
       if (subData.error) return;
       setSubmission(subData);
 
-      const lookupJson = await fetchWithJSONP<{ results?: ItunesTrack[] }>(
-        `https://itunes.apple.com/lookup?id=${subData.trackId}&entity=song&country=JP&lang=ja_jp`
-      );
-      const item = lookupJson.results?.find(
+      let lookupResults: ItunesTrack[] = [];
+      try {
+        const lookupJson = await fetchWithJSONP<{ results?: ItunesTrack[] }>(
+          `https://itunes.apple.com/lookup?id=${subData.trackId}&entity=song&country=JP&lang=ja_jp`
+        );
+        lookupResults = lookupJson.results ?? [];
+      } catch {
+        // JSONP 失敗時はサーバーサイドプロキシ経由で再試行
+        try {
+          const res = await fetch(`/api/v1/itunes/lookup?id=${encodeURIComponent(subData.trackId)}`);
+          if (res.ok) {
+            const json: { results?: ItunesTrack[] } = await res.json();
+            lookupResults = json.results ?? [];
+          }
+        } catch { /* lookup は表示のオプション扱いなので無視 */ }
+      }
+      const item = lookupResults.find(
         (r: ItunesTrack) => String(r.trackId) === subData.trackId
       );
       if (item) setTrack(item);

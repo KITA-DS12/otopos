@@ -69,9 +69,17 @@ export default function PostPage() {
         lang: "ja_jp",
         limit: "50",
       });
-      const json = await fetchWithJSONP<{ results?: ItunesTrack[] }>(
-        `https://itunes.apple.com/search?${params.toString()}`
-      );
+      let json: { results?: ItunesTrack[] };
+      try {
+        json = await fetchWithJSONP<{ results?: ItunesTrack[] }>(
+          `https://itunes.apple.com/search?${params.toString()}`
+        );
+      } catch {
+        // JSONP 失敗時はサーバーサイドプロキシ経由で再試行
+        const res = await fetch(`/api/v1/itunes/search?term=${encodeURIComponent(query.trim())}`);
+        if (!res.ok) throw new Error("proxy error");
+        json = await res.json();
+      }
       setResults(json.results ?? []);
       trackEvent("song_search");
     } catch {
