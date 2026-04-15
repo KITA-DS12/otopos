@@ -321,12 +321,14 @@ export default function BoxPageClient() {
           </div>
         )}
 
-        {/* お題 */}
+        {/* お題カード（OGP画像を流用） */}
         <div className="mb-6">
-          <h1 className="text-2xl font-bold text-text-primary leading-snug mb-1">
-            {box.title || DEFAULT_BOX_TITLE}
-          </h1>
-          <p className="text-sm text-text-secondary">by {box.ownerName}</p>
+          <img
+            src={`/box/${id}/opengraph-image`}
+            alt={box.title || DEFAULT_BOX_TITLE}
+            className="w-full rounded-2xl shadow-sm mb-2"
+          />
+          <p className="text-sm text-text-secondary px-1">by {box.ownerName}</p>
         </div>
 
         {/* 投稿CTA */}
