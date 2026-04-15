@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowLeft, Music } from "lucide-react";
+import { ArrowLeft, Music, Twitter } from "lucide-react";
 import Header from "@/components/Header";
 import LoadingSpinner from "@/components/LoadingSpinner";
 import AppleMusicEmbed from "@/components/AppleMusicEmbed";
@@ -149,6 +149,23 @@ export default function SubmissionDetailClient() {
             </div>
           )}
         </div>
+
+        {/* X シェア */}
+        {submission && (
+          <a
+            href={`https://twitter.com/intent/tweet?text=${encodeURIComponent(
+              `${submission.trackName} / ${submission.artistName}\n#おとぽすと`
+            )}&url=${encodeURIComponent(
+              typeof window !== "undefined" ? window.location.href : ""
+            )}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex items-center justify-center gap-2 w-full border border-border rounded-2xl py-3 text-sm font-medium text-text-secondary hover:text-text-primary hover:border-text-primary transition-colors mb-3"
+          >
+            <Twitter size={15} />
+            Xでシェアする
+          </a>
+        )}
 
         {/* 回答 CTA */}
         <Link
