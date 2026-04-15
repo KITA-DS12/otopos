@@ -4,11 +4,12 @@ import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, Music } from "lucide-react";
 import Header from "@/components/Header";
 import LoadingSpinner from "@/components/LoadingSpinner";
 import AppleMusicEmbed from "@/components/AppleMusicEmbed";
 import type { StoredSubmission, ItunesTrack } from "@/types";
+import { DEFAULT_BOX_TITLE } from "@/lib/constants";
 
 function formatDate(iso: string) {
   const d = new Date(iso);
@@ -21,6 +22,7 @@ export default function SubmissionDetailClient() {
   const [submission, setSubmission] = useState<StoredSubmission | null>(null);
   const [track, setTrack] = useState<ItunesTrack | null>(null);
   const [ownerName, setOwnerName] = useState<string>("匿名");
+  const [boxTitle, setBoxTitle] = useState<string>("");
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -29,6 +31,7 @@ export default function SubmissionDetailClient() {
       fetch(`/api/v1/boxes/${id}/submissions`).then((r) => r.json()),
     ]).then(async ([boxData, json]) => {
       setOwnerName(boxData.ownerName ?? "匿名");
+      setBoxTitle(boxData.title || DEFAULT_BOX_TITLE);
       const found = (json.submissions as StoredSubmission[]).find(
         (s) => s.id === subId
       );
@@ -75,11 +78,21 @@ export default function SubmissionDetailClient() {
       <main className="flex-1 max-w-lg mx-auto w-full px-4 py-6">
         <Link
           href={`/box/${id}`}
-          className="inline-flex items-center gap-1 text-sm text-text-secondary hover:text-text-primary mb-6 transition-colors"
+          className="inline-flex items-center gap-1 text-sm text-text-secondary hover:text-text-primary mb-4 transition-colors"
         >
           <ArrowLeft size={14} />
           箱に戻る
         </Link>
+
+        {/* お題カード */}
+        <div className="mb-6">
+          <img
+            src={`/box/${id}/opengraph-image`}
+            alt={boxTitle}
+            className="w-full rounded-2xl shadow-sm mb-2"
+          />
+          <p className="text-sm text-text-secondary px-1 text-right">by {ownerName}</p>
+        </div>
 
         {/* アートワーク + 楽曲情報 */}
         <div className="flex flex-col items-center text-center mb-6">
@@ -126,7 +139,7 @@ export default function SubmissionDetailClient() {
 
         {/* オーナーの返信 */}
         {submission.reply && (
-          <div className="bg-primary-light border border-primary/20 rounded-2xl px-4 py-3">
+          <div className="bg-primary-light border border-primary/20 rounded-2xl px-4 py-3 mb-6">
             <p className="text-xs text-primary font-semibold mb-1.5">
               {ownerName}（オーナー）からの返信
             </p>
@@ -135,6 +148,23 @@ export default function SubmissionDetailClient() {
             </p>
           </div>
         )}
+
+        {/* 回答 CTA */}
+        <Link
+          href={`/box/${id}/post`}
+          className="group flex items-center justify-between w-full bg-primary hover:bg-primary-hover text-white rounded-2xl px-5 py-5 shadow-md transition-colors"
+        >
+          <div className="flex items-center gap-3">
+            <div className="w-9 h-9 rounded-xl bg-white/20 flex items-center justify-center shrink-0">
+              <Music size={18} />
+            </div>
+            <div className="text-left">
+              <p className="font-bold text-base leading-snug">あなたも回答する</p>
+              <p className="text-xs text-white/75 mt-0.5">あなたのおすすめ曲を教えよう</p>
+            </div>
+          </div>
+          <ArrowLeft size={18} className="shrink-0 opacity-70 rotate-180 group-hover:translate-x-0.5 transition-transform" />
+        </Link>
       </main>
     </div>
   );
