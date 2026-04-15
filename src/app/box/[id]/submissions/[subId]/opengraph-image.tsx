@@ -34,6 +34,7 @@ export default async function Image({
 
   const trackName = subDoc.exists ? truncate(subDoc.data()?.trackName ?? "", 36) : "おとぽすと";
   const artistName = subDoc.exists ? truncate(subDoc.data()?.artistName ?? "", 40) : "";
+  const comment = subDoc.exists ? truncate(subDoc.data()?.comment ?? "", 50) : "";
   const boxTitle = boxDoc.exists
     ? truncate(boxDoc.data()?.title || DEFAULT_BOX_TITLE, 30)
     : DEFAULT_BOX_TITLE;
@@ -132,6 +133,30 @@ export default async function Image({
           >
             {artistName}
           </p>
+
+          {/* 投稿者コメント */}
+          {comment && (
+            <div
+              style={{
+                display: "flex",
+                marginTop: "8px",
+                backgroundColor: "#f0efed",
+                borderRadius: "16px",
+                padding: "18px 24px",
+              }}
+            >
+              <p
+                style={{
+                  fontSize: "26px",
+                  color: "#44403c",
+                  margin: 0,
+                  lineHeight: 1.6,
+                }}
+              >
+                {comment}
+              </p>
+            </div>
+          )}
         </div>
 
         {/* ボトム: お題の文脈 */}
