@@ -136,7 +136,7 @@ export default function PostPage() {
         )}
 
         <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-          <h1 className="font-bold text-text-primary">曲を届ける</h1>
+          <h1 className="font-bold text-text-primary">回答する</h1>
 
           {/* 曲選択エリア */}
           {selected ? (

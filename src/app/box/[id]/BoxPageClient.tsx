@@ -342,8 +342,8 @@ export default function BoxPageClient() {
               <Music size={18} />
             </div>
             <div className="text-left">
-              <p className="font-bold text-base leading-snug">曲を届ける</p>
-              <p className="text-xs text-white/75 mt-0.5">あなたのおすすめ曲を届けよう</p>
+              <p className="font-bold text-base leading-snug">回答する</p>
+              <p className="text-xs text-white/75 mt-0.5">あなたのおすすめ曲を教えよう</p>
             </div>
           </div>
           <ChevronRight size={18} className="shrink-0 opacity-70 group-hover:translate-x-0.5 transition-transform" />
@@ -485,7 +485,7 @@ export default function BoxPageClient() {
           className="flex items-center gap-2 bg-primary hover:bg-primary-hover text-white font-semibold rounded-full px-5 py-3 shadow-lg transition-colors"
         >
           <Music size={16} />
-          曲を届ける
+          回答する
         </Link>
       </div>
 

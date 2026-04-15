@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "曲を届ける",
+  title: "回答する",
 };
 
 export default function PostLayout({ children }: { children: React.ReactNode }) {
