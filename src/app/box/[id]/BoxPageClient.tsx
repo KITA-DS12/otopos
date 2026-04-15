@@ -67,6 +67,9 @@ export default function BoxPageClient() {
   // 返信後 X シェアモーダル
   const [xShareUrl, setXShareUrl] = useState<string | null>(null);
 
+  // 箱作成後シェアモーダル
+  const [showCreatedModal, setShowCreatedModal] = useState(justCreated);
+
   const ctaRef = useRef<HTMLAnchorElement>(null);
 
   useEffect(() => {
@@ -315,12 +318,6 @@ export default function BoxPageClient() {
     <div className="min-h-screen flex flex-col">
       <Header />
       <main className="flex-1 max-w-2xl mx-auto w-full px-4 py-8">
-        {justCreated && (
-          <div className="bg-primary-light border border-primary/20 rounded-2xl p-4 mb-6 text-sm text-primary">
-            箱ができました。SNSでシェアして曲を集めましょう。
-          </div>
-        )}
-
         {/* お題カード（OGP画像を流用） */}
         <div className="mb-6">
           <img
@@ -644,6 +641,62 @@ export default function BoxPageClient() {
                 className="flex-1 bg-red-500 hover:bg-red-600 text-white rounded-xl py-2.5 text-sm font-semibold transition-colors"
               >
                 削除する
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ── 箱作成後シェアモーダル ── */}
+      {showCreatedModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center px-4">
+          <div
+            className="absolute inset-0 bg-black/40"
+            onClick={() => setShowCreatedModal(false)}
+          />
+          <div className="relative bg-surface rounded-2xl p-6 w-full max-w-xs shadow-2xl">
+            <button
+              onClick={() => setShowCreatedModal(false)}
+              className="absolute top-4 right-4 p-1 rounded-lg text-text-muted hover:text-text-primary hover:bg-bg transition-colors"
+            >
+              <X size={16} />
+            </button>
+            <div className="text-center mb-5">
+              <p className="text-3xl mb-3">🎉</p>
+              <h2 className="font-bold text-text-primary mb-1">箱ができました！</h2>
+              <p className="text-sm text-text-secondary">
+                SNSでシェアして、おすすめ曲を集めましょう。
+              </p>
+            </div>
+            <div className="flex flex-col gap-2">
+              <button
+                onClick={async () => {
+                  await navigator.clipboard.writeText(pageUrl);
+                  setCopied(true);
+                  setTimeout(() => setCopied(false), 2000);
+                }}
+                className="flex items-center justify-center gap-2 border border-border rounded-xl py-2.5 text-sm font-medium text-text-primary hover:bg-bg transition-colors"
+              >
+                {copied ? <Check size={14} className="text-primary" /> : <Copy size={14} />}
+                {copied ? "コピーしました" : "URLをコピー"}
+              </button>
+              <a
+                href={xShareUrlBox}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => setShowCreatedModal(false)}
+                className="flex items-center justify-center gap-2 bg-[#000] hover:bg-[#111] text-white rounded-xl py-2.5 text-sm font-semibold transition-colors"
+              >
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true">
+                  <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.744l7.737-8.835L1.254 2.25H8.08l4.253 5.622zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+                </svg>
+                シェアする
+              </a>
+              <button
+                onClick={() => setShowCreatedModal(false)}
+                className="text-sm text-text-muted hover:text-text-primary py-1.5 transition-colors"
+              >
+                スキップ
               </button>
             </div>
           </div>
