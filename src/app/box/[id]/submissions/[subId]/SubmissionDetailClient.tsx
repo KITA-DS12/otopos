@@ -4,10 +4,11 @@ import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowLeft, Music } from "lucide-react";
+import { ArrowLeft, Music, MessageSquare, Lock, AlertCircle, X } from "lucide-react";
 import Header from "@/components/Header";
 import LoadingSpinner from "@/components/LoadingSpinner";
 import AppleMusicEmbed from "@/components/AppleMusicEmbed";
+import { usePassphrase } from "@/hooks/usePassphrase";
 import type { StoredSubmission, ItunesTrack } from "@/types";
 import { DEFAULT_BOX_TITLE } from "@/lib/constants";
 
@@ -24,6 +25,20 @@ export default function SubmissionDetailClient() {
   const [ownerName, setOwnerName] = useState<string>("匿名");
   const [boxTitle, setBoxTitle] = useState<string>("");
   const [loading, setLoading] = useState(true);
+
+  // 合言葉認証
+  const { passphrase, savePassphrase } = usePassphrase(id);
+  const [authed, setAuthed] = useState(false);
+  const [showPassphraseModal, setShowPassphraseModal] = useState(false);
+  const [passphraseInput, setPassphraseInput] = useState("");
+  const [authLoading, setAuthLoading] = useState(false);
+  const [authError, setAuthError] = useState("");
+
+  // 返信モーダル
+  const [showReplyModal, setShowReplyModal] = useState(false);
+  const [replyText, setReplyText] = useState("");
+  const [replyError, setReplyError] = useState("");
+  const [replySubmitting, setReplySubmitting] = useState(false);
 
   useEffect(() => {
     Promise.all([
@@ -49,6 +64,75 @@ export default function SubmissionDetailClient() {
     })
     .finally(() => setLoading(false));
   }, [id, subId]);
+
+  // 保存済み合言葉で自動認証
+  useEffect(() => {
+    if (passphrase) tryAuth(passphrase, true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  async function tryAuth(pw: string, silent = false) {
+    setAuthLoading(true);
+    if (!silent) setAuthError("");
+    try {
+      const res = await fetch(`/api/v1/boxes/${id}/auth`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ passphrase: pw }),
+      });
+      if (!res.ok) throw new Error("合言葉が違います");
+      savePassphrase(pw);
+      setAuthed(true);
+      if (!silent) {
+        // 合言葉モーダルから認証した場合はそのまま返信モーダルへ
+        setShowPassphraseModal(false);
+        setReplyText(submission?.reply?.comment ?? "");
+        setReplyError("");
+        setShowReplyModal(true);
+      }
+    } catch (e) {
+      if (!silent) setAuthError(e instanceof Error ? e.message : "エラー");
+    } finally {
+      setAuthLoading(false);
+    }
+  }
+
+  function handleReplyClick() {
+    if (authed) {
+      setReplyText(submission?.reply?.comment ?? "");
+      setReplyError("");
+      setShowReplyModal(true);
+    } else {
+      setPassphraseInput("");
+      setAuthError("");
+      setShowPassphraseModal(true);
+    }
+  }
+
+  async function submitReply() {
+    if (!replyText.trim() || !submission) return;
+    setReplySubmitting(true);
+    setReplyError("");
+    try {
+      const res = await fetch(`/api/v1/boxes/${id}/submissions/${subId}/reply`, {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+          "x-passphrase": passphrase,
+        },
+        body: JSON.stringify({ comment: replyText.trim() }),
+      });
+      if (!res.ok) throw new Error();
+      const json = await res.json();
+      setSubmission((prev) => prev ? { ...prev, reply: json.reply } : prev);
+      setShowReplyModal(false);
+      setReplyText("");
+    } catch {
+      setReplyError("送信できませんでした。再度お試しください。");
+    } finally {
+      setReplySubmitting(false);
+    }
+  }
 
   if (loading) {
     return (
@@ -97,10 +181,8 @@ export default function SubmissionDetailClient() {
         {/* 回答カード */}
         <div className="bg-surface border border-border rounded-2xl overflow-hidden mb-6">
           {track?.trackViewUrl ? (
-            /* Preview あり: embed を先頭に配置 */
             <AppleMusicEmbed trackViewUrl={track.trackViewUrl} />
           ) : (
-            /* Preview なし: アートワーク + 楽曲情報 */
             <div className="flex flex-col items-center text-center px-6 pt-6 pb-4">
               <div className="w-44 h-44 rounded-2xl overflow-hidden shadow-lg bg-border mb-4 shrink-0">
                 {track?.artworkUrl100 && (
@@ -150,8 +232,16 @@ export default function SubmissionDetailClient() {
           )}
         </div>
 
-        {/* X シェア */}
-        {submission && (
+        {/* アクション行 */}
+        <div className="flex gap-2 mb-3">
+          <button
+            onClick={handleReplyClick}
+            className="flex items-center justify-center gap-1.5 flex-1 border border-border rounded-2xl py-3 text-sm font-medium text-text-secondary hover:text-text-primary hover:border-text-secondary transition-colors"
+          >
+            <MessageSquare size={14} />
+            {submission.reply ? "返信を編集" : "返信する"}
+          </button>
+
           <a
             href={`https://twitter.com/intent/tweet?text=${encodeURIComponent(
               `${submission.trackName} / ${submission.artistName}\n#おとぽすと`
@@ -160,14 +250,14 @@ export default function SubmissionDetailClient() {
             )}`}
             target="_blank"
             rel="noopener noreferrer"
-            className="flex items-center justify-center gap-2 w-full bg-[#000] hover:bg-[#111] text-white rounded-2xl py-3 text-sm font-semibold transition-colors mb-3"
+            className="flex items-center justify-center gap-2 flex-1 bg-[#000] hover:bg-[#111] text-white rounded-2xl py-3 text-sm font-semibold transition-colors"
           >
             <svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor">
               <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.746l7.73-8.835L1.254 2.25H8.08l4.253 5.622 5.911-5.622Zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
             </svg>
             シェアする
           </a>
-        )}
+        </div>
 
         {/* 回答 CTA */}
         <Link
@@ -186,6 +276,95 @@ export default function SubmissionDetailClient() {
           <ArrowLeft size={18} className="shrink-0 opacity-70 rotate-180 group-hover:translate-x-0.5 transition-transform" />
         </Link>
       </main>
+
+      {/* ── 合言葉モーダル ── */}
+      {showPassphraseModal && (
+        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center">
+          <div
+            className="absolute inset-0 bg-black/40"
+            onClick={() => { setShowPassphraseModal(false); setAuthError(""); setPassphraseInput(""); }}
+          />
+          <div className="relative bg-surface rounded-t-3xl sm:rounded-2xl p-6 w-full max-w-sm shadow-2xl">
+            <div className="text-center mb-5">
+              <div className="inline-flex items-center justify-center w-10 h-10 bg-primary-light rounded-2xl mb-3">
+                <Lock size={18} className="text-primary" />
+              </div>
+              <h2 className="font-bold text-text-primary">オーナー確認</h2>
+              <p className="text-sm text-text-secondary mt-1">合言葉を入力してください</p>
+            </div>
+            <form
+              onSubmit={(e) => { e.preventDefault(); tryAuth(passphraseInput); }}
+              className="flex flex-col gap-3"
+            >
+              <input
+                type="text"
+                value={passphraseInput}
+                onChange={(e) => setPassphraseInput(e.target.value)}
+                placeholder="合言葉"
+                maxLength={100}
+                autoFocus
+                autoComplete="off"
+                className="w-full border border-border rounded-xl px-3 py-2.5 text-sm bg-bg placeholder:text-text-muted focus:outline-none focus:border-primary transition-colors"
+              />
+              {authError && (
+                <div className="flex items-center gap-2 text-sm text-red-600">
+                  <AlertCircle size={13} />
+                  {authError}
+                </div>
+              )}
+              <button
+                type="submit"
+                disabled={authLoading || !passphraseInput}
+                className="bg-primary hover:bg-primary-hover disabled:opacity-50 text-white font-semibold rounded-xl py-2.5 text-sm transition-colors"
+              >
+                {authLoading ? "確認中..." : "確認する"}
+              </button>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* ── 返信モーダル ── */}
+      {showReplyModal && (
+        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center">
+          <div
+            className="absolute inset-0 bg-black/40"
+            onClick={() => { setShowReplyModal(false); setReplyText(""); setReplyError(""); }}
+          />
+          <div className="relative bg-surface rounded-t-3xl sm:rounded-2xl p-6 w-full max-w-sm shadow-2xl">
+            <button
+              onClick={() => { setShowReplyModal(false); setReplyText(""); setReplyError(""); }}
+              className="absolute top-4 right-4 p-1 rounded-lg text-text-muted hover:text-text-primary hover:bg-bg transition-colors"
+            >
+              <X size={16} />
+            </button>
+            <h2 className="font-bold text-text-primary mb-0.5">
+              {submission.reply ? "返信を編集" : "返信する"}
+            </h2>
+            <p className="text-sm text-text-muted mb-4 truncate">{submission.trackName}</p>
+            <div className="flex flex-col gap-2">
+              <textarea
+                value={replyText}
+                onChange={(e) => setReplyText(e.target.value)}
+                maxLength={300}
+                rows={3}
+                placeholder="感想を書こう..."
+                autoFocus
+                className="w-full border border-border rounded-xl px-3 py-2.5 text-sm bg-bg placeholder:text-text-muted focus:outline-none focus:border-primary transition-colors resize-none"
+              />
+              <p className="text-xs text-text-muted text-right -mt-1">{replyText.length}/300</p>
+              {replyError && <p className="text-xs text-red-500">{replyError}</p>}
+              <button
+                onClick={submitReply}
+                disabled={!replyText.trim() || replySubmitting}
+                className="bg-primary hover:bg-primary-hover disabled:opacity-50 text-white font-semibold rounded-xl py-2.5 text-sm transition-colors"
+              >
+                {replySubmitting ? "送信中..." : "返信する"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
