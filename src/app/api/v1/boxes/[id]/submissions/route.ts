@@ -4,7 +4,7 @@ import { createSubmissionSchema } from "@/schemas";
 import { checkRateLimit } from "@/lib/rateLimit";
 import type { StoredSubmission } from "@/types";
 
-const PAGE_LIMIT = 50;
+const PAGE_LIMIT = 30;
 
 export async function GET(
   req: NextRequest,
