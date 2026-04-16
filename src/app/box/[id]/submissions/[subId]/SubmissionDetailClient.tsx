@@ -70,13 +70,15 @@ export default function SubmissionDetailClient() {
           `https://itunes.apple.com/lookup?id=${subData.trackId}&entity=song&country=JP&lang=ja_jp`
         );
         lookupResults = lookupJson.results ?? [];
-      } catch {
+      } catch (jsonpErr) {
         // JSONP 失敗時はサーバーサイドプロキシ経由で再試行
+        console.warn("[iTunes] JSONP failed, falling back to proxy", jsonpErr);
         try {
           const res = await fetch(`/api/v1/itunes/lookup?id=${encodeURIComponent(subData.trackId)}`);
           if (res.ok) {
             const json: { results?: ItunesTrack[] } = await res.json();
             lookupResults = json.results ?? [];
+            console.info("[iTunes] proxy fallback succeeded (lookup)");
           }
         } catch { /* lookup は表示のオプション扱いなので無視 */ }
       }

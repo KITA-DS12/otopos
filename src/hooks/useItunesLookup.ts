@@ -37,12 +37,14 @@ export function useItunesLookup(trackIds: string[]) {
             `https://itunes.apple.com/lookup?id=${ids}&entity=song&country=JP&lang=ja_jp`
           );
           return json.results ?? [];
-        } catch {
+        } catch (jsonpErr) {
           // JSONP 失敗時はサーバーサイドプロキシ経由で再試行
+          console.warn("[iTunes] JSONP failed, falling back to proxy", jsonpErr);
           try {
             const res = await fetch(`/api/v1/itunes/lookup?id=${encodeURIComponent(ids)}`);
             if (!res.ok) return [];
             const json: { results?: (ItunesTrack & { wrapperType?: string })[] } = await res.json();
+            console.info("[iTunes] proxy fallback succeeded (lookup)");
             return json.results ?? [];
           } catch {
             return [];

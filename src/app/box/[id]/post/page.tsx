@@ -74,11 +74,13 @@ export default function PostPage() {
         json = await fetchWithJSONP<{ results?: ItunesTrack[] }>(
           `https://itunes.apple.com/search?${params.toString()}`
         );
-      } catch {
+      } catch (jsonpErr) {
         // JSONP 失敗時はサーバーサイドプロキシ経由で再試行
+        console.warn("[iTunes] JSONP failed, falling back to proxy", jsonpErr);
         const res = await fetch(`/api/v1/itunes/search?term=${encodeURIComponent(query.trim())}`);
         if (!res.ok) throw new Error("proxy error");
         json = await res.json();
+        console.info("[iTunes] proxy fallback succeeded (search)");
       }
       setResults(json.results ?? []);
       trackEvent("song_search");

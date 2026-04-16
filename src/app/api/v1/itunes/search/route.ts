@@ -8,6 +8,7 @@ import { getCached, setCached } from "@/lib/itunesCache";
 export async function GET(req: NextRequest) {
   const ip = req.headers.get("x-forwarded-for")?.split(",")[0].trim() ?? "unknown";
   if (!await checkRateLimit(`itunes:search:${ip}`, 30, "60 s")) {
+    console.warn("[iTunes proxy] rate limit exceeded", { ip, endpoint: "search" });
     return NextResponse.json({ error: "Too many requests" }, { status: 429 });
   }
 
@@ -34,6 +35,7 @@ export async function GET(req: NextRequest) {
 
   const res = await fetch(`https://itunes.apple.com/search?${params.toString()}`);
   if (!res.ok) {
+    console.error("[iTunes proxy] upstream error", { endpoint: "search", status: res.status });
     return NextResponse.json({ error: "iTunes API error" }, { status: 502 });
   }
 
