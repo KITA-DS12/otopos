@@ -25,7 +25,7 @@ export default function Header() {
             className="flex items-center gap-1.5 text-sm font-medium text-white bg-primary hover:bg-primary-hover rounded-xl px-3.5 py-1.5 transition-colors"
           >
             <PlusCircle size={15} />
-            箱をつくる
+            お題をつくる
           </Link>
         )}
       </div>

@@ -32,7 +32,7 @@ export default function PrivacyPage() {
               <li>任意のニックネーム</li>
               <li>楽曲へのコメント（任意）</li>
               <li>選択した楽曲の情報（曲名・アーティスト名・iTunes トラックID）</li>
-              <li>合言葉（箱のオーナー認証用）</li>
+              <li>合言葉（お題のオーナー認証用）</li>
             </ul>
             <p className="text-text-secondary mt-3">
               これらのデータは、本サービスの提供、運営、改善、不正利用防止のために利用し、法令に基づく場合を除き、本人の同意なく第三者に提供しません。

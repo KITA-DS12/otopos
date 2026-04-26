@@ -8,6 +8,8 @@ import { Search, ArrowLeft, Music, X, AlertCircle, ChevronRight, Plus } from "lu
 import Header from "@/components/Header";
 import type { ItunesTrack, Box } from "@/types";
 import { DEFAULT_BOX_TITLE } from "@/lib/constants";
+import { fetchWithJSONP } from "@/lib/itunesJsonp";
+import { trackEvent } from "@/lib/analytics";
 
 const NICKNAME_KEY = "otopost_nickname";
 
@@ -67,10 +69,21 @@ export default function PostPage() {
         lang: "ja_jp",
         limit: "50",
       });
-      const res = await fetch(`https://itunes.apple.com/search?${params.toString()}`);
-      if (!res.ok) throw new Error();
-      const json = await res.json();
+      let json: { results?: ItunesTrack[] };
+      try {
+        json = await fetchWithJSONP<{ results?: ItunesTrack[] }>(
+          `https://itunes.apple.com/search?${params.toString()}`
+        );
+      } catch (jsonpErr) {
+        // JSONP 失敗時はサーバーサイドプロキシ経由で再試行
+        console.warn("[iTunes] JSONP failed, falling back to proxy", jsonpErr);
+        const res = await fetch(`/api/v1/itunes/search?term=${encodeURIComponent(query.trim())}`);
+        if (!res.ok) throw new Error("proxy error");
+        json = await res.json();
+        console.info("[iTunes] proxy fallback succeeded (search)");
+      }
       setResults(json.results ?? []);
+      trackEvent("song_search");
     } catch {
       setSearchError(true);
     } finally {
@@ -106,6 +119,7 @@ export default function PostPage() {
       });
       const json = await res.json();
       if (!res.ok) throw new Error(json.error ?? "エラーが発生しました");
+      trackEvent("submit_song");
       const params = new URLSearchParams({
         track: selected.trackName,
         artist: selected.artistName,
@@ -146,7 +160,7 @@ export default function PostPage() {
           className="inline-flex items-center gap-1 text-sm text-text-secondary hover:text-text-primary mb-4 transition-colors"
         >
           <ArrowLeft size={14} />
-          箱に戻る
+          お題ページに戻る
         </Link>
 
         <div className="mb-6">
@@ -161,7 +175,7 @@ export default function PostPage() {
         </div>
 
         <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-          <h1 className="font-bold text-text-primary">回答する</h1>
+          <h1 className="font-bold text-text-primary">曲を投稿する</h1>
 
           {/* 曲選択エリア */}
           {selected ? (

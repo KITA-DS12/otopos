@@ -7,6 +7,7 @@ import { ChevronRight, AlertCircle, ChevronLeft } from "lucide-react";
 import Link from "next/link";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
+import { trackEvent } from "@/lib/analytics";
 
 const OWNER_NAME_KEY = "otopost_owner_name";
 const MY_BOXES_KEY = "otopost_my_boxes";
@@ -64,6 +65,7 @@ export default function HomePage() {
       if (!res.ok) throw new Error(json.error ?? "エラーが発生しました");
       localStorage.setItem(OWNER_NAME_KEY, ownerName.trim());
       saveBox({ id: json.id, title: title.trim(), ownerName: ownerName.trim(), createdAt: new Date().toISOString() });
+      trackEvent("create_box");
       router.push(`/box/${json.id}?created=1`);
     } catch (e) {
       setError(e instanceof Error ? e.message : "エラーが発生しました");
@@ -95,7 +97,7 @@ export default function HomePage() {
         {/* 使い方 */}
         <div className="w-full max-w-md flex justify-between gap-2 mb-10 px-2">
           {[
-            { step: "1", label: "箱をつくる", sub: "お題を設定" },
+            { step: "1", label: "お題をつくる", sub: "お題を設定" },
             { step: "2", label: "シェアする", sub: "SNSで拡散" },
             { step: "3", label: "曲が集まる", sub: "おすすめが届く" },
           ].map(({ step, label, sub }, i, arr) => (
@@ -116,7 +118,7 @@ export default function HomePage() {
 
         {/* フォーム */}
         <div className="w-full max-w-md bg-surface border border-border rounded-2xl p-6 mb-10">
-          <h2 className="font-semibold text-text-primary mb-5">箱をつくる</h2>
+          <h2 className="font-semibold text-text-primary mb-5">お題をつくる</h2>
           <form onSubmit={handleSubmit} className="flex flex-col gap-4">
             <div>
               <label className="block text-sm text-text-secondary mb-1">
@@ -191,7 +193,7 @@ export default function HomePage() {
               disabled={loading || !ownerName.trim() || !title.trim() || passphrase.length < 8}
               className="flex items-center justify-center gap-1 bg-primary hover:bg-primary-hover disabled:opacity-50 text-white font-semibold rounded-xl py-2.5 text-sm transition-colors"
             >
-              {loading ? "作成中..." : "箱をつくる"}
+              {loading ? "作成中..." : "お題をつくる"}
               {!loading && <ChevronRight size={16} />}
             </button>
           </form>
@@ -262,7 +264,7 @@ export default function HomePage() {
             <p className="text-[11px] text-text-muted mt-4 px-1 leading-relaxed">
               この一覧はブラウザに保存されています（最大5件）。
               <br />
-              一定期間で一覧から削除されるため、箱のURLはメモしておくことを推奨します。
+              一定期間で一覧から削除されるため、お題ページのURLはメモしておくことを推奨します。
             </p>
           </div>
         )}

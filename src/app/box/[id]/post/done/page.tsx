@@ -41,7 +41,7 @@ export default function DonePage() {
           href={`/box/${id}`}
           className="w-full bg-primary hover:bg-primary-hover text-white font-semibold rounded-xl py-2.5 text-sm transition-colors text-center"
         >
-          箱に戻る
+          お題ページに戻る
         </Link>
       </div>
     </div>

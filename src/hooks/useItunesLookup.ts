@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import type { ItunesTrack } from "@/types";
+import { fetchWithJSONP } from "@/lib/itunesJsonp";
 
 type LookupMap = Record<string, ItunesTrack>;
 
@@ -29,17 +30,27 @@ export function useItunesLookup(trackIds: string[]) {
     const chunks = chunkArray(unique, CHUNK_SIZE);
 
     Promise.all(
-      chunks.map((chunk) =>
-        fetch(
-          `https://itunes.apple.com/lookup?id=${chunk.join(",")}&entity=song&country=JP&lang=ja_jp`
-        )
-          .then((r) => {
-            if (!r.ok) throw new Error();
-            return r.json();
-          })
-          .then((json) => json.results ?? [])
-          .catch(() => [])
-      )
+      chunks.map(async (chunk) => {
+        const ids = chunk.join(",");
+        try {
+          const json = await fetchWithJSONP<{ results?: (ItunesTrack & { wrapperType?: string })[] }>(
+            `https://itunes.apple.com/lookup?id=${ids}&entity=song&country=JP&lang=ja_jp`
+          );
+          return json.results ?? [];
+        } catch (jsonpErr) {
+          // JSONP 失敗時はサーバーサイドプロキシ経由で再試行
+          console.warn("[iTunes] JSONP failed, falling back to proxy", jsonpErr);
+          try {
+            const res = await fetch(`/api/v1/itunes/lookup?id=${encodeURIComponent(ids)}`);
+            if (!res.ok) return [];
+            const json: { results?: (ItunesTrack & { wrapperType?: string })[] } = await res.json();
+            console.info("[iTunes] proxy fallback succeeded (lookup)");
+            return json.results ?? [];
+          } catch {
+            return [];
+          }
+        }
+      })
     )
       .then((results) => {
         const map: LookupMap = {};

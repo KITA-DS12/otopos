@@ -14,6 +14,7 @@ import { usePassphrase } from "@/hooks/usePassphrase";
 import Footer from "@/components/Footer";
 import type { Box, StoredSubmission } from "@/types";
 import { DEFAULT_BOX_TITLE } from "@/lib/constants";
+import { trackEvent } from "@/lib/analytics";
 
 const VIEW_KEY = "otopost_view";
 
@@ -184,7 +185,7 @@ export default function BoxPageClient() {
     try {
       const res = await fetch(`/api/v1/boxes/${id}`, {
         method: "DELETE",
-        headers: { "x-passphrase": passphrase },
+        headers: { "x-passphrase": encodeURIComponent(passphrase) },
       });
       if (!res.ok) throw new Error();
       // ローカルストレージの「最近作った箱」から除去
@@ -218,7 +219,7 @@ export default function BoxPageClient() {
         method: "PUT",
         headers: {
           "Content-Type": "application/json",
-          "x-passphrase": passphrase,
+          "x-passphrase": encodeURIComponent(passphrase),
         },
         body: JSON.stringify({ comment: replyText.trim() }),
       });
@@ -227,7 +228,8 @@ export default function BoxPageClient() {
       setSubmissions((prev) =>
         prev.map((s) => (s.id === subId ? { ...s, reply: json.reply } : s))
       );
-    } catch {
+    } catch (e) {
+      console.error("[submitReply]", e);
       setReplyError("送信できませんでした。再度お試しください。");
       setReplySubmitting(false);
       return;
@@ -235,19 +237,20 @@ export default function BoxPageClient() {
     setReplySubmitting(false);
     setReplyTarget(null);
     setReplyText("");
+    trackEvent("reply_sent");
 
     const detailUrl =
       typeof window !== "undefined"
         ? `${window.location.origin}/box/${id}/submissions/${subId}`
         : "";
 
-    const SUFFIX = "\n#おとぽすと";
-    const PREFIX = `「${trackName}」を届けてもらいました！\n\n`;
+    const artistName = replyTarget.artistName;
+    const SUFFIX = `\n\n「${trackName} / ${artistName}」\n#おとぽすと`;
     const URL_CHARS = 23;
-    const budget = 280 - URL_CHARS - PREFIX.length - SUFFIX.length - 1;
+    const budget = 280 - URL_CHARS - SUFFIX.length - 1;
     const reply = replyText.trim();
     const truncatedReply = reply.length <= budget ? reply : reply.slice(0, budget - 1) + "…";
-    const xText = `${PREFIX}${truncatedReply}${SUFFIX}`;
+    const xText = `${truncatedReply}${SUFFIX}`;
     setXShareUrl(
       `https://twitter.com/intent/tweet?text=${encodeURIComponent(xText)}&url=${encodeURIComponent(detailUrl)}`
     );
@@ -259,7 +262,7 @@ export default function BoxPageClient() {
     try {
       const res = await fetch(`/api/v1/boxes/${id}/submissions/${deleteTarget}`, {
         method: "DELETE",
-        headers: { "x-passphrase": passphrase },
+        headers: { "x-passphrase": encodeURIComponent(passphrase) },
       });
       if (!res.ok) throw new Error();
       setSubmissions((prev) => prev.filter((s) => s.id !== deleteTarget));
@@ -281,6 +284,7 @@ export default function BoxPageClient() {
     await navigator.clipboard.writeText(pageUrl);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
+    trackEvent("copy_url");
   }
 
   function toggleView(mode: "list" | "card") {
@@ -339,8 +343,8 @@ export default function BoxPageClient() {
               <Music size={18} />
             </div>
             <div className="text-left">
-              <p className="font-bold text-base leading-snug">回答する</p>
-              <p className="text-xs text-white/75 mt-0.5">あなたのおすすめ曲を教えよう</p>
+              <p className="font-bold text-base leading-snug">曲を投稿する</p>
+              <p className="text-xs text-white/75 mt-0.5">あなたのおすすめの曲を届けよう</p>
             </div>
           </div>
           <ChevronRight size={18} className="shrink-0 opacity-70 group-hover:translate-x-0.5 transition-transform" />
@@ -353,6 +357,7 @@ export default function BoxPageClient() {
               href={xShareUrlBox}
               target="_blank"
               rel="noopener noreferrer"
+              onClick={() => trackEvent("x_share", { context: "box" })}
               className="text-sm text-text-secondary hover:text-text-primary transition-colors"
             >
               Xで募集する
@@ -465,7 +470,7 @@ export default function BoxPageClient() {
           onClick={() => handleActionClick({ type: "deleteBox" })}
           className="text-xs text-text-muted hover:text-red-500 transition-colors py-2"
         >
-          この箱を削除する
+          このお題を削除する
         </button>
       </div>
 
@@ -482,7 +487,7 @@ export default function BoxPageClient() {
           className="flex items-center gap-2 bg-primary hover:bg-primary-hover text-white font-semibold rounded-full px-5 py-3 shadow-lg transition-colors"
         >
           <Music size={16} />
-          回答する
+          曲を投稿する
         </Link>
       </div>
 
@@ -494,7 +499,7 @@ export default function BoxPageClient() {
             onClick={() => { setDeleteBoxConfirm(false); setDeleteBoxError(""); }}
           />
           <div className="relative bg-surface rounded-2xl p-6 w-full max-w-xs shadow-2xl">
-            <h2 className="font-bold text-text-primary mb-1">箱を削除しますか？</h2>
+            <h2 className="font-bold text-text-primary mb-1">お題を削除しますか？</h2>
             <p className="text-sm text-text-secondary mb-5">
               届いた曲もすべて削除されます。この操作は取り消せません。
             </p>
@@ -684,7 +689,7 @@ export default function BoxPageClient() {
                 href={xShareUrlBox}
                 target="_blank"
                 rel="noopener noreferrer"
-                onClick={() => setShowCreatedModal(false)}
+                onClick={() => { setShowCreatedModal(false); trackEvent("x_share", { context: "box_created" }); }}
                 className="flex items-center justify-center gap-2 bg-[#000] hover:bg-[#111] text-white rounded-xl py-2.5 text-sm font-semibold transition-colors"
               >
                 <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true">
@@ -726,7 +731,7 @@ export default function BoxPageClient() {
                 href={xShareUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                onClick={() => setXShareUrl(null)}
+                onClick={() => { setXShareUrl(null); trackEvent("x_share", { context: "reply" }); }}
                 className="block text-center bg-[#000] hover:bg-[#111] text-white rounded-xl py-2.5 text-sm font-semibold transition-colors"
               >
                 Xでシェアする

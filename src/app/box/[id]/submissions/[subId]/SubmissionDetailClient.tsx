@@ -11,6 +11,8 @@ import AppleMusicEmbed from "@/components/AppleMusicEmbed";
 import { usePassphrase } from "@/hooks/usePassphrase";
 import type { StoredSubmission, ItunesTrack } from "@/types";
 import { DEFAULT_BOX_TITLE } from "@/lib/constants";
+import { fetchWithJSONP } from "@/lib/itunesJsonp";
+import { trackEvent } from "@/lib/analytics";
 
 function formatDate(iso: string) {
   const d = new Date(iso);
@@ -48,6 +50,9 @@ export default function SubmissionDetailClient() {
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [deleteError, setDeleteError] = useState("");
 
+  // 返信後 X シェアモーダル
+  const [xShareUrl, setXShareUrl] = useState<string | null>(null);
+
   useEffect(() => {
     Promise.all([
       fetch(`/api/v1/boxes/${id}`).then((r) => r.json()),
@@ -59,11 +64,25 @@ export default function SubmissionDetailClient() {
       if (subData.error) return;
       setSubmission(subData);
 
-      const lookupRes = await fetch(
-        `https://itunes.apple.com/lookup?id=${subData.trackId}&entity=song&country=JP&lang=ja_jp`
-      );
-      const lookupJson = await lookupRes.json();
-      const item = lookupJson.results?.find(
+      let lookupResults: ItunesTrack[] = [];
+      try {
+        const lookupJson = await fetchWithJSONP<{ results?: ItunesTrack[] }>(
+          `https://itunes.apple.com/lookup?id=${subData.trackId}&entity=song&country=JP&lang=ja_jp`
+        );
+        lookupResults = lookupJson.results ?? [];
+      } catch (jsonpErr) {
+        // JSONP 失敗時はサーバーサイドプロキシ経由で再試行
+        console.warn("[iTunes] JSONP failed, falling back to proxy", jsonpErr);
+        try {
+          const res = await fetch(`/api/v1/itunes/lookup?id=${encodeURIComponent(subData.trackId)}`);
+          if (res.ok) {
+            const json: { results?: ItunesTrack[] } = await res.json();
+            lookupResults = json.results ?? [];
+            console.info("[iTunes] proxy fallback succeeded (lookup)");
+          }
+        } catch { /* lookup は表示のオプション扱いなので無視 */ }
+      }
+      const item = lookupResults.find(
         (r: ItunesTrack) => String(r.trackId) === subData.trackId
       );
       if (item) setTrack(item);
@@ -135,7 +154,7 @@ export default function SubmissionDetailClient() {
         method: "PUT",
         headers: {
           "Content-Type": "application/json",
-          "x-passphrase": passphrase,
+          "x-passphrase": encodeURIComponent(passphrase),
         },
         body: JSON.stringify({ comment: replyText.trim() }),
       });
@@ -144,7 +163,18 @@ export default function SubmissionDetailClient() {
       setSubmission((prev) => prev ? { ...prev, reply: json.reply } : prev);
       setShowReplyModal(false);
       setReplyText("");
-    } catch {
+      trackEvent("reply_sent");
+
+      const SUFFIX = `\n\n「${submission.trackName} / ${submission.artistName}」\n#おとぽすと`;
+      const URL_CHARS = 23;
+      const budget = 280 - URL_CHARS - SUFFIX.length - 1;
+      const replyComment = replyText.trim();
+      const truncated = replyComment.length <= budget ? replyComment : replyComment.slice(0, budget - 1) + "…";
+      const xText = `${truncated}${SUFFIX}`;
+      const detailUrl = typeof window !== "undefined" ? window.location.href : "";
+      setXShareUrl(`https://twitter.com/intent/tweet?text=${encodeURIComponent(xText)}&url=${encodeURIComponent(detailUrl)}`);
+    } catch (e) {
+      console.error("[submitReply]", e);
       setReplyError("送信できませんでした。再度お試しください。");
     } finally {
       setReplySubmitting(false);
@@ -196,7 +226,7 @@ export default function SubmissionDetailClient() {
           className="inline-flex items-center gap-1 text-sm text-text-secondary hover:text-text-primary mb-4 transition-colors"
         >
           <ArrowLeft size={14} />
-          箱に戻る
+          お題ページに戻る
         </Link>
 
         {/* お題カード */}
@@ -276,6 +306,7 @@ export default function SubmissionDetailClient() {
             )}`}
             target="_blank"
             rel="noopener noreferrer"
+            onClick={() => trackEvent("x_share", { context: "submission" })}
             className="flex items-center justify-center gap-2 flex-[2] bg-[#000] hover:bg-[#111] text-white rounded-2xl py-3 text-sm font-semibold transition-colors"
           >
             <svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor">
@@ -311,8 +342,8 @@ export default function SubmissionDetailClient() {
               <Music size={18} />
             </div>
             <div className="text-left">
-              <p className="font-bold text-base leading-snug">あなたも回答する</p>
-              <p className="text-xs text-white/75 mt-0.5">あなたのおすすめ曲を教えよう</p>
+              <p className="font-bold text-base leading-snug">あなたのおすすめも届けよう</p>
+              <p className="text-xs text-white/75 mt-0.5">登録不要・匿名で届けられます</p>
             </div>
           </div>
           <ArrowLeft size={18} className="shrink-0 opacity-70 rotate-180 group-hover:translate-x-0.5 transition-transform" />
@@ -402,6 +433,43 @@ export default function SubmissionDetailClient() {
                 className="bg-primary hover:bg-primary-hover disabled:opacity-50 text-white font-semibold rounded-xl py-2.5 text-sm transition-colors"
               >
                 {replySubmitting ? "送信中..." : "返信する"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ── 返信後 X シェアモーダル ── */}
+      {xShareUrl && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center px-4">
+          <div
+            className="absolute inset-0 bg-black/40"
+            onClick={() => setXShareUrl(null)}
+          />
+          <div className="relative bg-surface rounded-2xl p-6 w-full max-w-xs shadow-2xl">
+            <button
+              onClick={() => setXShareUrl(null)}
+              className="absolute top-4 right-4 p-1 rounded-lg text-text-muted hover:text-text-primary hover:bg-bg transition-colors"
+            >
+              <X size={16} />
+            </button>
+            <h2 className="font-bold text-text-primary mb-1">返信しました！</h2>
+            <p className="text-sm text-text-secondary mb-5">返信内容をXでシェアできます。</p>
+            <div className="flex flex-col gap-2">
+              <a
+                href={xShareUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => { setXShareUrl(null); trackEvent("x_share", { context: "reply" }); }}
+                className="block text-center bg-[#000] hover:bg-[#111] text-white rounded-xl py-2.5 text-sm font-semibold transition-colors"
+              >
+                Xでシェアする
+              </a>
+              <button
+                onClick={() => setXShareUrl(null)}
+                className="text-sm text-text-muted hover:text-text-primary py-1.5 transition-colors"
+              >
+                スキップ
               </button>
             </div>
           </div>

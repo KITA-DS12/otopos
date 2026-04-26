@@ -8,7 +8,7 @@ import { checkRateLimit } from "@/lib/rateLimit";
 export async function POST(req: NextRequest) {
   // IPベースのレート制限: 1時間に5箱まで
   const ip = req.headers.get("x-forwarded-for")?.split(",")[0].trim() ?? "unknown";
-  if (!checkRateLimit(`createBox:${ip}`, { limit: 5, windowMs: 60 * 60_000 })) {
+  if (!await checkRateLimit(`createBox:${ip}`, 5, "1 h")) {
     return NextResponse.json({ error: "リクエストが多すぎます。しばらくお待ちください。" }, { status: 429 });
   }
 
