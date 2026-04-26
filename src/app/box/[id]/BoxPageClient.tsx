@@ -185,7 +185,7 @@ export default function BoxPageClient() {
     try {
       const res = await fetch(`/api/v1/boxes/${id}`, {
         method: "DELETE",
-        headers: { "x-passphrase": passphrase },
+        headers: { "x-passphrase": encodeURIComponent(passphrase) },
       });
       if (!res.ok) throw new Error();
       // ローカルストレージの「最近作った箱」から除去
@@ -262,7 +262,7 @@ export default function BoxPageClient() {
     try {
       const res = await fetch(`/api/v1/boxes/${id}/submissions/${deleteTarget}`, {
         method: "DELETE",
-        headers: { "x-passphrase": passphrase },
+        headers: { "x-passphrase": encodeURIComponent(passphrase) },
       });
       if (!res.ok) throw new Error();
       setSubmissions((prev) => prev.filter((s) => s.id !== deleteTarget));
