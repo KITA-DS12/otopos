@@ -20,6 +20,7 @@
 ```bash
 pnpm install
 pnpm dev
+pnpm test  # 単体テスト
 ```
 
 ## ライセンス
