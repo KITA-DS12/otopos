@@ -3,7 +3,7 @@ import { checkRateLimit } from "@/lib/rateLimit";
 import { getCached, setCached } from "@/lib/itunesCache";
 
 // クライアントの JSONP が失敗した場合のフォールバック用プロキシ。
-// Redis キャッシュ（TTL: 1時間）でサーバー側の iTunes API 呼び出しを最小化する。
+// キャッシュ（TTL: 1時間）でサーバー側の iTunes API 呼び出しを最小化する。
 
 export async function GET(req: NextRequest) {
   const ip = req.headers.get("x-forwarded-for")?.split(",")[0].trim() ?? "unknown";
