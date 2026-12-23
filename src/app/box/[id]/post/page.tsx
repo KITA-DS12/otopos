@@ -7,6 +7,7 @@ import Link from "next/link";
 import { Search, ArrowLeft, Music, X, AlertCircle, ChevronRight, Plus } from "lucide-react";
 import Header from "@/components/Header";
 import type { ItunesTrack, Box } from "@/types";
+import { readApiResponse } from "@/lib/apiResponse";
 import { DEFAULT_BOX_TITLE } from "@/lib/constants";
 import { fetchWithJSONP } from "@/lib/itunesJsonp";
 import { trackEvent } from "@/lib/analytics";
@@ -117,8 +118,7 @@ export default function PostPage() {
           nickname: finalNickname,
         }),
       });
-      const json = await res.json();
-      if (!res.ok) throw new Error(json.error ?? "エラーが発生しました");
+      await readApiResponse<{ id: string }>(res);
       trackEvent("submit_song");
       const params = new URLSearchParams({
         track: selected.trackName,
